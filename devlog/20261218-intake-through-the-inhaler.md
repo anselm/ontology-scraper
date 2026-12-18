@@ -59,3 +59,10 @@ project keeping its own deeper analysis.
   each hourly, with conditional requests. A feed that posts faster than hourly and lists few
   items could lose some; not seen, not measured.
 - `health.mjs` is unchanged; "nothing fetched in 24 h" still catches a dead intake.
+
+## Afterwards, 08:53 UTC
+
+The first rows with article text arrived. The inhaler fetched 9 new Al Jazeera items at
+08:42 and followed them (8 read, 1 thin: a video page). At 08:52 the ontology worker took
+9 new rows, 7 with the article text from here and 2 to fetch itself, and analysed the
+first of them from that text a minute later ("World Arabic Language Day", 14 entities).

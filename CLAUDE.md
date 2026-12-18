@@ -61,6 +61,11 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
 - The server caches `dist/index.html` at start: restart it after a build.
 - Screenshots: `scripts/shot.mjs <url> <out> [w] [h] [dark]` (CDP, waits for
   the socket; run with the sandbox off).
+- Intake comes through the inhaler since 2026-12-18 (`lib/inhale/inhaler.mjs`, `devlog/20261218-intake-through-the-inhaler.md`):
+  inhaler.exe.xyz polls the feeds as its `world` beat and fetches the articles; this project takes the items and their
+  text (`INHALER_URL`, `INHALER_BEAT`, `INHALER_KEY` in `/etc/ontology.env`) and polls only what the inhaler does not
+  carry (ReliefWeb), or everything when the inhaler has been silent six hours. A new feed is added in the inhaler's
+  `beats/world.json` as well as `config/sources.json`. Unset `INHALER_URL` to fetch here as before.
 - Sources whose terms forbid machine reading (BBC, NYT) are seeded with
   `status: review` and not polled. Bodies are stored, never served.
 - ontology.monster and www are live (2026-10-14): grey-cloud CNAMEs to

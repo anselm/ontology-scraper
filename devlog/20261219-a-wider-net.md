@@ -49,8 +49,10 @@ Anselm, after trying the question box, a numbered list; in his words where they 
   The front page lists what has been answered. A row says how often its thing has been seen.
 - The answer's map frames its points. Version 0.2.0, with the build date beside it.
 - A reader's note: `notes/20261219-questions-and-a-wider-net.md`.
-- The 2,123 posts held back from analysis are queued. `ANALYZE_PER_TICK` lets a backlog
-  drain faster than eight a tick.
+- The 2,123 posts held back from analysis are queued. `ANALYZE_PER_TICK` and
+  `ANALYZE_PARALLEL` let a backlog drain faster than eight a tick, one at a time (the VM has
+  24 and 3 while the reading list is read, and the day's cap raised to 4,000; all three go
+  back when it is through: 8, 1 and 400).
 
 ## On duplicates (he asked how aggressive it is)
 
@@ -60,8 +62,22 @@ aliases. Otherwise candidates from a text search are scored by shared words; the
 middle goes to a model that judges pairs. So "Moore Foundation" and "the Moore Foundation"
 meet; "Gordon and Betty Moore Foundation" meets them only if the judge says so or a document
 gives one as an alias of the other. It is conservative: it would rather keep two than merge
-wrongly. Funder names from OpenAlex are its canonical forms, which helps. Nothing measures the
-miss rate yet.
+wrongly. Funder names from OpenAlex are its canonical forms, which helps.
+
+Measured on the live store the same evening, over the 400 most-mentioned organisations whose
+name has "foundation", "fund", "trust" or "philanthrop" in it:
+
+- Split names (one name contained in another): 8 pairs, about half of them truly the same
+  ("Wellcome Trust" and "Wellcome Trust Foundation", "German Marshall Fund" with and without
+  "of the US", "National Wealth Fund" with and without "UK"). The smaller half of each pair had
+  one mention. So splitting is rare and costs little.
+- Wrong merges, the worse fault: an exact match on an alias joined different organisations
+  that share an acronym. Press Trust of India had absorbed Pakistan Tehreek-e-Insaf (both
+  "PTI"); the Observer Research Foundation had Austria's broadcaster (both "ORF"); the
+  International Rhino Foundation had a football regulator. Fixed going forward: when the only
+  thing that matches is a single word of five letters or fewer, the judge decides from both
+  descriptions, and with no judge a new thing is made. The merges already made are not undone;
+  that needs a pass that splits a thing by its sources, not written yet.
 
 ## Not done
 

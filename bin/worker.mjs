@@ -6,6 +6,7 @@ import "../lib/env.mjs"; import { seedAll } from "../lib/sources/seed.mjs"; impo
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }; const once = process.argv.includes("--once");
 const INTERVAL = Number(arg("--interval-s", process.env.WORKER_INTERVAL_S || 60)), BUDGET = Number(arg("--budget", process.env.ANALYZE_BUDGET || 100));
 const PER_TICK = Number(process.env.ANALYZE_PER_TICK || 8); // raise it to drain a backlog: a tick also links and places, which take minutes
+const PARALLEL = Math.max(1, Number(process.env.ANALYZE_PARALLEL || 1));
 const log = (s) => console.log(new Date().toISOString().slice(11, 19), s);
 async function analyzedToday() { return analyses.count({ at: { $gte: new Date(Date.now() - 864e5) }, contributed: { $ne: true } }); } // donated analyses are free and do not use the budget
 async function tick() {
@@ -15,7 +16,8 @@ async function tick() {
   // the per-tick cap keeps link, embed and induction getting their turn while analysis (about 40 s each) is the slow step
   let pp = 0; while (pp < 60 && (await paperOne(log))) pp++; // a paper's authors and funders are written into the document before it is analysed
   let used = await analyzedToday(), a = 0, rs = 0; while (rs < 60 && (await resolveOne(log))) rs++;
-  while (used + a < BUDGET && a < PER_TICK && (await analyzeOne(log))) { a++; while (await resolveOne(log)) rs++; } if (used + a >= BUDGET) log(`analysis budget reached (${BUDGET}/day)`);
+  // analyses are model calls and each claims its own document, so several go at once; resolving stays one at a time, since two at once could make the same thing twice
+  while (used + a < BUDGET && a < PER_TICK) { const n = Math.min(PARALLEL, BUDGET - used - a, PER_TICK - a); const got = (await Promise.all(Array.from({ length: n }, () => analyzeOne(log)))).filter(Boolean).length; a += got; while (await resolveOne(log)) rs++; if (got < n) break; } if (used + a >= BUDGET) log(`analysis budget reached (${BUDGET}/day)`);
   let l = 0; while (l < 30 && (await linkOne(log))) l++;
   let x = 0; while (x < 100 && (await extentOne(log))) x++;
   let e = 0; while (e < 4 && (await embedBatch(32, log))) e++;

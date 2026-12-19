@@ -1,0 +1,72 @@
+# A wider net: X read here, material by hand, papers followed back
+
+20 December 2026 (UTC). Written by the inhaler project's room on canada1 (Claude Fable 5.2,
+https://claude.ai/code/session_018TGCFhGJb64JpM51mYGs62), in a clone of this repository.
+
+## The ask
+
+Anselm, after trying the question box, a numbered list; in his words where they decide something:
+
+> 2. sources for funders and researchers best comes from linked in - maybe there should be a
+> secret page where I can upload my own bookmarks or other raw fuel with such information?
+> but also, dereferencing papers would help us see back a layer to the people, organizations,
+> and possibly funders? [...] perhaps the 'nouns' or objects discovered by ontology monster
+> should have a 'seen x number of times' qualifier?
+> 3. we should put the x poller in ontology monster - not exposing the key.
+> 5. i don't mind no privacy for now [...] this appliance will just surface reasonably public
+> data - people, places, organizations, events and so on
+> 6. [...] yes map zoom is good. analyze held posts is good. yes stop inhaler world beat.
+> 7. rev ontology monster banner version number from 0.1.0 also add a build date
+> 8. long load times for pages such as /sources /map - most sub areas just show 'loading' for
+> a long time - any way to provide feedback on progress?
+> 9. /notes can elaborate that we are now also working harder on aggregating social artifacts
+> and providing a query interface - so becoming more of a general knowledge appliance
+> 10. memoize questions so as to avoid having to recompute them
+
+## Done
+
+- **X is read here** (`lib/inhale/x.mjs`, ported from the inhaler). Source `x-anselm` is now
+  `kind: "x"`, polled every six hours from the mark the import carried. The key is in the VM's
+  private settings only.
+- **Material by hand**: the page `/add` (not in the menu) and `POST /api/add`, behind `ADD_KEY`.
+  A paste is taken apart into links, which are fetched like articles, and prose, which is kept
+  in parts short enough to analyse whole. This is the way in for a LinkedIn archive or a
+  bookmarks file until something reads those by itself.
+- **Papers followed back** (`lib/enrich/paper.mjs`): a DOI or arXiv number in a document's
+  address or links is looked up in OpenAlex; authors with institutions, and funders, go at the
+  head of the text before analysis. Checked against one paper by hand (the 2020 Limits to
+  Growth update: one author, her employer, no funder listed).
+- **Slow pages.** Measured on the VM: `sources` 2 ms, `located` 0.7 s, but `stats` and
+  `pipeline` 19 s each, because the status counts grouped the whole content collection (6 GB:
+  it keeps every fetched page). Every page calls neither, but the about page and the hourly
+  health check do, and while one ran the database answered everything else slowly. Counts now
+  go through the indexes and the result is kept a minute. From outside, with the old code,
+  every other request answered in under a second, so the long "loading" he saw was not
+  reproduced; it fits a moment when those scans or a 23-minute induction tick were running.
+- **Feedback while waiting**: a thin moving line at the top for any request, and after two
+  seconds a small label saying what is being fetched and for how long.
+- **Answers are kept for good** and given again to the same question; "ask again" asks anew.
+  The front page lists what has been answered. A row says how often its thing has been seen.
+- The answer's map frames its points. Version 0.2.0, with the build date beside it.
+- A reader's note: `notes/20261220-questions-and-a-wider-net.md`.
+- The 2,123 posts held back from analysis are queued. `ANALYZE_PER_TICK` lets a backlog
+  drain faster than eight a tick.
+
+## On duplicates (he asked how aggressive it is)
+
+Read from `lib/resolve/`: a name joins an existing thing of the same top kind when its key
+(case, accents, punctuation and a leading "the" removed) equals the thing's key or one of its
+aliases. Otherwise candidates from a text search are scored by shared words; the uncertain
+middle goes to a model that judges pairs. So "Moore Foundation" and "the Moore Foundation"
+meet; "Gordon and Betty Moore Foundation" meets them only if the judge says so or a document
+gives one as an alias of the other. It is conservative: it would rather keep two than merge
+wrongly. Funder names from OpenAlex are its canonical forms, which helps. Nothing measures the
+miss rate yet.
+
+## Not done
+
+- A browser for pages that refuse a plain request (the VM has none).
+- Registries of funders, as sources. A first look at what exists is in the session's report
+  to Anselm, not here.
+- Already-analysed papers (Nature's feed, about a thousand) are not read again with their
+  records; `PAPER_REREAD=1` would do it once resolving twice is checked.

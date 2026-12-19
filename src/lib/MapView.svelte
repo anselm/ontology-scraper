@@ -2,7 +2,7 @@
   // The world, with the located entities alive in the window as circles sized by mentions and coloured by top kind.
   // MapLibre over OpenStreetMap raster tiles, darkened by CSS in dark mode. Click selects; the page shows the detail.
   import { color } from "./api.js";
-  let { features = [], shapes = [], lines = [], selected = null, onSelect = () => {} } = $props();
+  let { features = [], shapes = [], lines = [], selected = null, onSelect = () => {}, fit = false } = $props();
   let el = $state(null), map = null, ready = $state(false), err = $state(""), ml = null;
   async function ensure() { if (map || !el) return; try { ml = await import("maplibre-gl"); await import("maplibre-gl/dist/maplibre-gl.css"); ml.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs"); } catch { err = "map library did not load"; return; }
     try { map = new ml.Map({ container: el, attributionControl: { compact: true }, style: { version: 8, sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } }, layers: [{ id: "osm", type: "raster", source: "osm" }] }, center: [20, 25], zoom: 1.6, minZoom: 0.8 }); } catch { err = "this browser cannot draw the map (WebGL2 is required)"; return; }
@@ -28,6 +28,8 @@
     map.getSource("s")?.setData({ type: "FeatureCollection", features: shapes.map((f) => ({ ...f, properties: { ...f.properties, color: color(f.properties.top), sel: f.properties.id === selected } })) });
     map.getSource("l")?.setData({ type: "FeatureCollection", features: lines });
     map.getSource("e")?.setData({ type: "FeatureCollection", features: features.map((f) => ({ ...f, properties: { ...f.properties, color: color(f.properties.top), r: 4 + Math.min(14, Math.sqrt(f.properties.mentions || 1) * 2.2), sel: f.properties.id === selected } })) }); }
+  // `fit`: frame the points given (an answer's rows), instead of the whole world
+  $effect(() => { if (!fit || !ready || !features.length) return; let a = 180, b = 90, c = -180, d = -90; for (const f of features) { const [x, y] = f.geometry.coordinates; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } map.fitBounds([[a, Math.max(-85, b)], [c, Math.min(85, d)]], { padding: 50, maxZoom: 6, duration: 0 }); });
   $effect(() => { if (el) ensure(); }); $effect(() => { void features; void shapes; void lines; void selected; draw(); });
   export function flyTo(lon, lat) { map?.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), 4) }); }
 </script>

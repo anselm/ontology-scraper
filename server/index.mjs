@@ -2,16 +2,16 @@
 // Transport only. One socket per client; {name, payload} requests switched here to the service. HTTP serves the static
 // build and a plain rendering of entity pages for crawlers and link unfurls. No accounts, no cookies.
 import "../lib/env.mjs"; import Fastify from "fastify"; import fstatic from "@fastify/static"; import { Server } from "socket.io";
-import { join } from "node:path"; import { existsSync, readFileSync } from "node:fs"; import { ROOT } from "../lib/env.mjs"; import * as svc from "../lib/service.mjs"; import { ask } from "../lib/ask/index.mjs";
+import { join } from "node:path"; import { existsSync, readFileSync } from "node:fs"; import { ROOT } from "../lib/env.mjs"; import * as svc from "../lib/service.mjs"; import { ask, asked } from "../lib/ask/index.mjs"; import { add, allowed } from "../lib/inhale/add.mjs";
 const PORT = Number(process.env.PORT || 8100), HOST = process.env.HOST || "0.0.0.0";
 const app = Fastify({ logger: false, bodyLimit: 64 * 1024 });
 const H = {
   "stats": () => svc.stats(), "bounds": () => svc.bounds(), "located": (p) => svc.located(p), "extents": (p) => svc.extents(p), "lines": (p) => svc.lines(p), "graph": (p) => svc.graph(p), "entity": (p) => svc.get(p), "search": (p) => svc.search(p), "recent": (p) => svc.recent(p),
   "prototypes": () => svc.prototypes(), "prototype": (p) => svc.prototype(p), "components": () => svc.componentList(),
   "sources": () => svc.sourceList(), "pipeline": () => svc.pipeline(), "analysis": (p) => svc.analysis(p),
-  "hit": (p) => svc.hit(p?.page || ""),
+  "hit": (p) => svc.hit(p?.page || ""), "asked": (p) => asked(p),
   // the question box: one question at a time for a connection; what it is doing is sent as it goes
-  "ask": async (p, sock) => { if (sock.data.asking) throw new svc.Fail(429, "one question at a time"); sock.data.asking = true; try { return await ask({ q: p?.q }, (s) => sock.emit("ask-step", s)); } finally { sock.data.asking = false; } },
+  "ask": async (p, sock) => { if (sock.data.asking) throw new svc.Fail(429, "one question at a time"); sock.data.asking = true; try { return await ask({ q: p?.q, fresh: !!p?.fresh }, (s) => sock.emit("ask-step", s)); } finally { sock.data.asking = false; } },
 };
 const dist = join(ROOT, "dist"); const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 if (existsSync(dist)) {
@@ -24,6 +24,8 @@ if (existsSync(dist)) {
 }
 app.addHook("onSend", (req, reply, payload, done) => { if (req.url.startsWith("/assets/")) reply.header("cache-control", "public, max-age=31536000, immutable"); else if (!req.url.startsWith("/socket.io")) reply.header("cache-control", "no-cache"); done(); });
 app.get("/api/health", async () => ({ ok: true, ...(await svc.stats()) }));
+// material added by hand through the keyed page /add: a large paste does not fit the socket's small frames, so it comes by POST
+app.post("/api/add", { bodyLimit: 5 * 1024 * 1024 }, async (req, rep) => { if (!allowed(req.headers["x-add-key"])) return rep.code(403).send({ error: "the key is wrong, or adding is not set up on this machine" }); const b = req.body || {}; if (!String(b.text || "").trim()) return rep.code(400).send({ error: "nothing to add" }); return add({ text: b.text, title: b.title, note: b.note }); });
 await app.ready(); const io = new Server(app.server, { serveClient: false, maxHttpBufferSize: 64 * 1024 });
 io.on("connection", (sock) => { sock.on("rpc", async (req, ack) => { const { name, payload = {} } = req || {}; const fn = H[name];
   try { if (!fn) throw new svc.Fail(404, `no such request: ${name}`); ack({ ok: true, data: await fn(payload, sock) }); }

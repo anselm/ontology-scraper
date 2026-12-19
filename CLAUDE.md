@@ -75,6 +75,18 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   runs on `OPENROUTER_MODEL_ASK` (haiku 5.5, about a cent and half a minute a question), stops for the day at `ASK_CAP_USD` (2),
   and keeps every question in `asks`; the same question within a day is answered from there (`--fresh` asks again). The map is
   at `/map`. Document search is the `content_text` index (title, opening, body); bodies are searched, never served.
+- X as a source (`lib/inhale/x.mjs`, since 2026-12-20): a source row with `kind: "x"` and `x: {account, userId, since}` is read
+  every six hours with `X_BEARER` (the VM's `/etc/ontology.env`; on canada1 the key is in `~/.config/inhaler/x`). It asks only for
+  posts newer than `x.since`; never clear that mark, every post read is paid for. A post and the pages it links to are one document
+  (`extractPost`). No browser on the VM, so a page that refuses a plain request is named and not read.
+- Material by hand (`lib/inhale/add.mjs`, the page `/add`, not in the menu; `POST /api/add` with `x-add-key`): needs `ADD_KEY`
+  in the VM's settings (a copy on canada1 in `~/.config/ontology/add-key`). Links become documents to fetch, prose becomes
+  documents in parts of 6,000 characters. Source `added`.
+- Papers (`lib/enrich/paper.mjs`, phase `paper` on content, before analysis in the worker): a DOI or arXiv number in a document's
+  address or links is looked up in OpenAlex and the authors, institutions and funders are written at the head of the text.
+  Already-analysed documents keep the record in `papers` and are not read again unless `PAPER_REREAD=1`.
+- `pipe.status()` counts content by index; never group or scan `content` on a page request: it holds every fetched page
+  (`pageHtml`, 6 GB in December 2026) and a scan takes 19 seconds.
 - Sources whose terms forbid machine reading (BBC, NYT) are seeded with
   `status: review` and not polled. Bodies are stored, never served.
 - ontology.monster and www are live (2026-10-14): grey-cloud CNAMEs to

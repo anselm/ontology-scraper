@@ -5,7 +5,7 @@
   const remembered = () => { try { return sessionStorage.getItem("menu") !== "closed"; } catch { return true; } };
   let open = $state(remembered());
   const toggle = () => { open = !open; try { sessionStorage.setItem("menu", open ? "open" : "closed"); } catch {} };
-  const items = [["/", "map"], ["/graph", "graph"], ["/prototypes", "prototypes"], ["/components", "components"], ["/sources", "sources"], ["/pipeline", "pipeline"], ["/notes", "notes"], ["/about", "about"]];
+  const items = [["/", "ask"], ["/map", "map"], ["/graph", "graph"], ["/prototypes", "prototypes"], ["/components", "components"], ["/sources", "sources"], ["/pipeline", "pipeline"], ["/notes", "notes"], ["/about", "about"]];
 </script>
 <div class="fixed top-2 right-3 z-30">
   <button class="ml-auto block rounded-[4px] bg-panel/90 px-2 py-1 text-sm text-ink backdrop-blur hover:text-brand" onclick={toggle} aria-label={open ? "close menu" : "menu"} aria-expanded={open}>{open ? "×" : "≡"}</button>

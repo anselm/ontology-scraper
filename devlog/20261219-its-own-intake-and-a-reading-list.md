@@ -64,3 +64,29 @@ question box; new sources; the X poller): "I would say go for it".
    and reposts (grant records, foundation announcements, a paper's acknowledgements).
 4. From the inhaler, by porting: the X source, following a post to its page, a browser for
    pages that refuse, the test for a wall.
+
+## Later the same day: the question box
+
+Built and put live, ahead of the comparison in step 1 because the reading list's analysis
+takes a day to drain and the box does not depend on it.
+
+- `lib/ask/index.mjs`: the model gets seven tools (search documents, count who or what
+  appears in matching documents, find a thing by name, open a thing, open a document, find
+  relations by predicate, answer) and up to nine rounds. Documents and things are short
+  references for the length of one question. The answer is prose, rows, and what the store
+  lacks. A row is placed by the model, or else by a placed place from its own documents whose
+  name the row uses.
+- A text index over a document's title, opening and body (`content_text`), built on the VM in
+  17 seconds for 28,648 documents. Until today only the names of things could be searched.
+- The front page is the question box; the map moved to `/map`. Rows link to the thing's page
+  and to the documents; a map appears when rows have places.
+- Measured on the VM with haiku 5.5: 18 to 30 looks, 24 to 30 seconds, about one cent a
+  question. A day stops at two dollars.
+- Two faults met and handled: the model wrote its rows inside its text in another notation
+  (`mend`), and it wrote references into its prose (stripped, and gathered into the row).
+
+What the first answers showed: asked for regional environmental issues it gave 34 rows from
+the news with their documents, 20 of them on the map. Asked who builds digital twins or
+models of ecosystems it gave six, honestly, because 27 of the 1,104 queued posts had been
+analysed and a person is only countable once analysis has named them. That question is to be
+put again when the queue is through.

@@ -2,7 +2,7 @@
 // Transport only. One socket per client; {name, payload} requests switched here to the service. HTTP serves the static
 // build and a plain rendering of entity pages for crawlers and link unfurls. No accounts, no cookies.
 import "../lib/env.mjs"; import Fastify from "fastify"; import fstatic from "@fastify/static"; import { Server } from "socket.io";
-import { join } from "node:path"; import { existsSync, readFileSync } from "node:fs"; import { ROOT } from "../lib/env.mjs"; import * as svc from "../lib/service.mjs";
+import { join } from "node:path"; import { existsSync, readFileSync } from "node:fs"; import { ROOT } from "../lib/env.mjs"; import * as svc from "../lib/service.mjs"; import { ask } from "../lib/ask/index.mjs";
 const PORT = Number(process.env.PORT || 8100), HOST = process.env.HOST || "0.0.0.0";
 const app = Fastify({ logger: false, bodyLimit: 64 * 1024 });
 const H = {
@@ -10,6 +10,8 @@ const H = {
   "prototypes": () => svc.prototypes(), "prototype": (p) => svc.prototype(p), "components": () => svc.componentList(),
   "sources": () => svc.sourceList(), "pipeline": () => svc.pipeline(), "analysis": (p) => svc.analysis(p),
   "hit": (p) => svc.hit(p?.page || ""),
+  // the question box: one question at a time for a connection; what it is doing is sent as it goes
+  "ask": async (p, sock) => { if (sock.data.asking) throw new svc.Fail(429, "one question at a time"); sock.data.asking = true; try { return await ask({ q: p?.q }, (s) => sock.emit("ask-step", s)); } finally { sock.data.asking = false; } },
 };
 const dist = join(ROOT, "dist"); const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 if (existsSync(dist)) {

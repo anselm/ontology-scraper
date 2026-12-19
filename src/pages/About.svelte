@@ -3,6 +3,7 @@
 <h1 class="!mt-0 text-xl font-semibold">About</h1>
 <p>A machine reads the news and recent essays on a schedule and finds the real things they are about: a ship, a strait, a minister, a river, a storm. For each thing it decides what kind of thing it is and what parts a thing of that kind has. Then it shows all of this: the things on a map over time, the relations between them as a graph, and the vocabulary of kinds and parts it has built so far.</p>
 <p>The vocabulary is expected to be wrong at first. The point of the tool is to watch it get refactored as material arrives: kinds split and merge, labels that turn out to be roles are demoted, and new parts are proposed from the facts the texts keep stating. The notes page records those changes in plain words.</p>
+<p>The front page is a question box. A model is given the question and tools to search what was read, count who and what appears in the matching documents, and open a thing to see its relations and the sentences behind them. It looks several times and answers only from the store, with the documents each line rests on, and says what the store lacks. It is a machine&rsquo;s reading and it can be wrong; the links are there to check it.</p>
 <h2>How it is built</h2>
 <ul>
 <li><strong>Entities, not classes.</strong> Each thing is a bare id decorated with components (a name, a place, a lifespan, an office held). Kinds are scored claims that can be revised, never fixed facts.</li>

@@ -70,6 +70,11 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   `sources.reached` holds where X's paid fetching had got to; a poller here must start from that mark and never ask
   again for older posts (they were paid for once). Posts the inhaler's reader judged of no use are held from analysis
   (`phases.analyze` skipped, reason "held: ..."); `--all` queues them.
+- The question box (`lib/ask/index.mjs`, the front page `src/pages/Ask.svelte`, `bin/ask.mjs "<question>"` from a shell; since
+  2026-12-19): a model with tools over the store, not a context load. It needs OpenRouter (`chat` in `lib/analyze/llm.mjs`),
+  runs on `OPENROUTER_MODEL_ASK` (haiku 5.5, about a cent and half a minute a question), stops for the day at `ASK_CAP_USD` (2),
+  and keeps every question in `asks`; the same question within a day is answered from there (`--fresh` asks again). The map is
+  at `/map`. Document search is the `content_text` index (title, opening, body); bodies are searched, never served.
 - Sources whose terms forbid machine reading (BBC, NYT) are seeded with
   `status: review` and not polled. Bodies are stored, never served.
 - ontology.monster and www are live (2026-10-14): grey-cloud CNAMEs to

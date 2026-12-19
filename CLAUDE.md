@@ -61,11 +61,15 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
 - The server caches `dist/index.html` at start: restart it after a build.
 - Screenshots: `scripts/shot.mjs <url> <out> [w] [h] [dark]` (CDP, waits for
   the socket; run with the sandbox off).
-- Intake comes through the inhaler since 2026-12-18 (`lib/inhale/inhaler.mjs`, `devlog/20261218-intake-through-the-inhaler.md`):
-  inhaler.exe.xyz polls the feeds as its `world` beat and fetches the articles; this project takes the items and their
-  text (`INHALER_URL`, `INHALER_BEAT`, `INHALER_KEY` in `/etc/ontology.env`) and polls only what the inhaler does not
-  carry (ReliefWeb), or everything when the inhaler has been silent six hours. A new feed is added in the inhaler's
-  `beats/world.json` as well as `config/sources.json`. Unset `INHALER_URL` to fetch here as before.
+- Intake is this project's own again since 2026-12-19 (`devlog/20261219-its-own-intake-and-a-reading-list.md`). For one
+  day (2026-12-18) the feeds came through the inhaler (inhaler.exe.xyz); Anselm then decided that this project takes on
+  the collecting and becomes the one place asked about people, organisations, places, things and events, and that the
+  inhaler is to be made obsolete over time. The inhaler is not read from here.
+- A person's posts as a source: `bin/import-posts.mjs` brings in the inhaler's export of a reading list (source
+  `x-anselm`, status `import`: Anselm's posts and reposts on X, each with the pages it links to, as one document).
+  `sources.reached` holds where X's paid fetching had got to; a poller here must start from that mark and never ask
+  again for older posts (they were paid for once). Posts the inhaler's reader judged of no use are held from analysis
+  (`phases.analyze` skipped, reason "held: ..."); `--all` queues them.
 - Sources whose terms forbid machine reading (BBC, NYT) are seeded with
   `status: review` and not polled. Bodies are stored, never served.
 - ontology.monster and www are live (2026-10-14): grey-cloud CNAMEs to

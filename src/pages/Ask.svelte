@@ -23,7 +23,7 @@
 </form>
 {#if !a && !busy && !err}
   <div class="mt-3 flex flex-col items-start gap-1 text-sm">{#each examples as x}<button class="text-left text-dim hover:text-brand" onclick={() => ask(x)}>{x}</button>{/each}</div>
-  {#if before.length}<h2 class="mt-6 text-xs font-medium text-dim">Answered before</h2><div class="mt-1 flex flex-col items-start gap-1 text-sm">{#each before as b}<button class="text-left hover:text-brand" onclick={() => ask(b.question)}>{b.question} <span class="num text-xs text-dim">{day(b.at)}{#if b.rows} · {b.rows} rows{/if}</span></button>{/each}</div>{/if}
+  {#if before.length}<h2 class="mt-6 text-xs font-medium text-dim">Answered before</h2><div class="mt-1 flex flex-col items-start gap-1 text-sm">{#each before as b}<button class="text-left hover:text-brand" onclick={() => ask(b.question)}>{b.question} <span class="num text-xs text-dim">{day(b.at)}{#if b.rows}{" · " + b.rows + " rows"}{/if}</span></button>{/each}</div>{/if}
   <p class="mt-6 text-sm leading-6 text-dim">A model looks through the documents and the things found in them, several times, and answers only from what is there, with the documents it relied on. It is a machine's reading: follow the links before relying on it. The things themselves are on the <a class="underline" href="/map">map</a> and the <a class="underline" href="/graph">graph</a>.</p>
 {/if}
 {#if busy || (err && steps.length)}<ul class="mt-4 space-y-0.5 text-xs text-dim">{#each steps as s, i}<li class={busy && i === steps.length - 1 ? "text-ink" : ""}>{s}</li>{/each}{#if busy && !steps.length}<li>reading the question</li>{/if}</ul>{/if}
@@ -37,7 +37,7 @@
     <li id={"row" + i} class="flex gap-2 text-sm {selected === 'row' + i ? 'rounded-[4px] bg-panel' : ''}">
       <span class="num w-6 shrink-0 pt-0.5 text-right text-xs text-dim">{i + 1}</span>
       <div class="min-w-0">
-        <div class="flex flex-wrap items-baseline gap-x-2">{#if r.top}<span class="inline-block h-2 w-2 shrink-0 self-center rounded-full" style="background:{color(r.top)}"></span>{/if}{#if r.entity}<a class="font-medium hover:text-brand" href={"/e/" + encodeURIComponent(r.entity)}>{r.label}</a>{:else}<span class="font-medium">{r.label}</span>{/if}<span class="text-xs text-dim">{r.kind}{#if r.seen} · seen {r.seen} {r.seen === 1 ? "time" : "times"}{/if}{#if r.placeLabel} · <a class="hover:text-brand" href={"/e/" + encodeURIComponent(r.place)}>{r.placeLabel}</a>{/if}</span></div>
+        <div class="flex flex-wrap items-baseline gap-x-2">{#if r.top}<span class="inline-block h-2 w-2 shrink-0 self-center rounded-full" style="background:{color(r.top)}"></span>{/if}{#if r.entity}<a class="font-medium hover:text-brand" href={"/e/" + encodeURIComponent(r.entity)}>{r.label}</a>{:else}<span class="font-medium">{r.label}</span>{/if}<span class="text-xs text-dim">{r.kind}{#if r.seen}{" · seen " + r.seen + (r.seen === 1 ? " time" : " times")}{/if}{#if r.placeLabel} · <a class="hover:text-brand" href={"/e/" + encodeURIComponent(r.place)}>{r.placeLabel}</a>{/if}</span></div>
         <div class="leading-6">{r.why}</div>
         {#if r.docs.length}<div class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-dim">{#each r.docs.slice(0, 6) as id}{@const d = docsById.get(id)}{#if d}<a class="hover:text-brand" href={d.url} target="_blank" rel="noopener" title={d.title}>{host(d.url) || d.source} · {day(d.published)}</a>{/if}{/each}</div>{/if}
       </div>

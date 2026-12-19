@@ -1,6 +1,6 @@
 # A wider net: X read here, material by hand, papers followed back
 
-20 December 2026 (UTC). Written by the inhaler project's room on canada1 (Claude Fable 5.2,
+19 December 2026, the afternoon and evening. Written by the inhaler project's room on canada1 (Claude Fable 5.2,
 https://claude.ai/code/session_018TGCFhGJb64JpM51mYGs62), in a clone of this repository.
 
 ## The ask
@@ -48,7 +48,7 @@ Anselm, after trying the question box, a numbered list; in his words where they 
 - **Answers are kept for good** and given again to the same question; "ask again" asks anew.
   The front page lists what has been answered. A row says how often its thing has been seen.
 - The answer's map frames its points. Version 0.2.0, with the build date beside it.
-- A reader's note: `notes/20261220-questions-and-a-wider-net.md`.
+- A reader's note: `notes/20261219-questions-and-a-wider-net.md`.
 - The 2,123 posts held back from analysis are queued. `ANALYZE_PER_TICK` lets a backlog
   drain faster than eight a tick.
 

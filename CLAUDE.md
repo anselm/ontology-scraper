@@ -75,7 +75,7 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   runs on `OPENROUTER_MODEL_ASK` (haiku 5.5, about a cent and half a minute a question), stops for the day at `ASK_CAP_USD` (2),
   and keeps every question in `asks`; the same question within a day is answered from there (`--fresh` asks again). The map is
   at `/map`. Document search is the `content_text` index (title, opening, body); bodies are searched, never served.
-- X as a source (`lib/inhale/x.mjs`, since 2026-12-20): a source row with `kind: "x"` and `x: {account, userId, since}` is read
+- X as a source (`lib/inhale/x.mjs`, since 2026-12-19): a source row with `kind: "x"` and `x: {account, userId, since}` is read
   every six hours with `X_BEARER` (the VM's `/etc/ontology.env`; on canada1 the key is in `~/.config/inhaler/x`). It asks only for
   posts newer than `x.since`; never clear that mark, every post read is paid for. A post and the pages it links to are one document
   (`extractPost`). No browser on the VM, so a page that refuses a plain request is named and not read.

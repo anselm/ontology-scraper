@@ -139,3 +139,6 @@ environment; on the production VM they are in its own .env.
 - A source may carry `filter` (a regular expression over an entry's title and opening; a regional paper read for one
   island) and `through: "firecrawl"` (its feed and pages are fetched through Firecrawl because it refuses this address:
   Cortes Currents). The second spends the monthly allowance, so keep `every` long (twelve hours) on such a source.
+- A source may carry `fresh: true`: the inhaler never read it (Cortes Currents, VanIsle News), so none of its facts were
+  imported and its documents are read for facts whatever their date, where a place's other documents published before
+  the place's `since` are skipped.

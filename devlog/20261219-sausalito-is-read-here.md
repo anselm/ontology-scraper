@@ -65,6 +65,18 @@ good and bad parameters.
   all the page reads.
 - Headlines for facts that came without one: the inhaler had a pass for that; here a fact
   without a headline shows its claim.
-- A few imported facts carry points outside the town (a "San Francisco Bay Shoreline" in the
-  East Bay); the page already ignores points outside its ground.
+- One of the 571 names, San Francisco Bay, had its point in the East Bay, and the inhaler had
+  pinned bay-wide weather warnings there. Names and imported points more than about two
+  kilometres outside the box are dropped, so such a fact has no point.
 - Cortes and Salt Spring are not moved; Anselm has not asked.
+
+## On the live machine
+
+`bin/try-place.mjs sausalito 3` reads a few of the town's documents with the machine's own
+model and writes nothing. Its first run showed the reading going to the largest model: the
+settings name a model for `analyze` and `judge`, and a phase without one fell to the default.
+`facts` and `issues` now use the analysis model unless given their own (`lib/analyze/llm.mjs`).
+Three calls were made at the higher price before this was seen.
+
+The town's sources carry `every` (seconds), the longest they may be left: by its posting rate
+alone the weather office's feed would have been looked at once a day.

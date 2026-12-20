@@ -5,13 +5,13 @@
   // What is on the map arrives in parts so that something is drawn early and the page can say where it has got to: the most
   // mentioned three hundred things first, then the rest in pages, then the regions. `stage` is what the reader is told.
   let stage = $state("things"), mapReady = $state(false), run = 0; const MOST = 1500;
-  async function load() { if (!from || !to) return; const mine = ++run, t = top || undefined; stage = "things"; let all = [];
+  async function load() { if (!from || !to || !bounds) return; const mine = ++run, t = top || undefined; stage = "things"; let all = [];
     try { for (let skip = 0, size = 300; all.length < MOST; skip += size, size = 600) { const r = await rpc("located", { from, to, top: t, skip, limit: size }); if (mine !== run) return; all = all.concat(r.features); features = all; n = all.length; if (!r.more) break; }
       stage = "regions"; const sh = await rpc("extents", { from, to, top: t }); if (mine !== run) return; shapes = sh.features; stage = ""; } catch (e) { if (mine === run) stage = "failed"; } }
   const telling = $derived(!mapReady ? "Loading the map…" : stage === "things" ? (n ? `${n.toLocaleString()} things placed, fetching more…` : "Fetching the things to place…") : stage === "regions" ? `${n.toLocaleString()} things placed, fetching the regions…` : stage === "failed" ? "The server did not answer. Move the dates or reload to try again." : "");
   // the selected thing's relations to other placed things, as lines
   $effect(() => { if (!selected) { lines = []; return; } rpc("lines", { id: selected }).then((r) => (lines = r.features)).catch(() => (lines = [])); });
-  $effect(() => { void from; void to; void top; load(); setQuery({ top: top || null }); });
+  $effect(() => { void from; void to; void top; void bounds; load(); setQuery({ top: top || null }); });
   $effect(() => { setQuery({ e: selected || null }); });
   function pick(id) { selected = id; const f = features.find((x) => x.properties.id === id); if (f) mapRef?.flyTo(...f.geometry.coordinates); }
   let timer; function search() { clearTimeout(timer); timer = setTimeout(async () => (hits = q.trim() ? await rpc("search", { q }) : []), 250); }

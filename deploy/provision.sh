@@ -8,7 +8,7 @@ SSH="ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o 
 echo "› node 22 + rsync"
 $SSH "$DEST" 'node -e "process.exit(+process.versions.node.split(\".\")[0] >= 20 ? 0 : 1)" 2>/dev/null || { curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs; }; sudo apt-get install -y -q rsync >/dev/null'
 echo "› mongodb 7 (docker, local only, persistent volume)"
-$SSH "$DEST" 'docker inspect ontology-mongo >/dev/null 2>&1 || docker run -d --name ontology-mongo --restart unless-stopped -p 127.0.0.1:27017:27017 -v ontology-mongo-data:/data/db mongo:7 >/dev/null; docker start ontology-mongo >/dev/null'
+$SSH "$DEST" 'docker inspect ontology-mongo >/dev/null 2>&1 || docker run -d --name ontology-mongo --restart unless-stopped -p 127.0.0.1:27017:27017 -v ontology-mongo-data:/data/db mongo:7 --wiredTigerCacheSizeGB 2.5 >/dev/null; docker start ontology-mongo >/dev/null'
 echo "› dirs"
 $SSH "$DEST" 'sudo mkdir -p /srv/ontology && sudo chown -R exedev:exedev /srv'
 echo "› systemd units"

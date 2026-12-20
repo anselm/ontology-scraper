@@ -149,3 +149,47 @@ The unversioned addresses from an hour earlier (`/api/things` and so on) are gon
 
 Checked against an empty local database over both ways in (every request, missing and bad
 parameters, unknown ids, unknown requests, the limit headers), then on the live site.
+
+## The night the database kept dying (20 December, 01:25 to 01:46 UTC)
+
+Anselm: "the /map is just taking too long - i still don't understand from a user perspective
+what is goign on". Measuring it found three separate faults, the first of them made that evening.
+
+1. **A loop in the page, from the loading indicator.** `rpc()` had been made to count requests
+   in and out in shared state (`src/lib/pending.svelte.js`). The map asks for its things inside
+   an effect; the count was read and written inside that effect, so the effect depended on what
+   it wrote and ran again without end. Opening `/map` sent `located` 5,000 times in 14 seconds.
+   mongod grew from 0.8 GB to over 7 GB in seconds and the kernel killed it, again on each
+   restart while the page stayed open: 27 kills that night. Every page that asks from inside an
+   effect was open to it. Fixed with `untrack` in the two counting functions. Guards added on the
+   server: a connection is refused after 80 requests in ten seconds (`RPC_BURST`), and identical
+   requests in flight are answered once and shared. Each page was then opened in a browser and
+   its requests counted: `/map` 6, `/graph` and `/pipeline` 4, the others 1 or 2.
+2. **Claims that read rows.** A content row holds the whole fetched page (6.2 GB for 28,740
+   rows, 211 KB on average), so a lookup that reads rows to decide is paid for in memory. The
+   newest-first claim for analysis walked the `published` index past every newer document
+   already done and read each: 13,000 rows and ten seconds a claim, three at once after
+   `ANALYZE_PARALLEL=3`. The duplicate-title check, the paper and render candidate lookups and
+   the extent claim did the same in smaller ways. `pipe.claim` now asks for each claimable state
+   by itself and `lib/store.mjs` has an index for each lookup; every one was checked with
+   `explain` on the live data and costs a millisecond or two. One kill at 22:00 the evening
+   before was this.
+3. **Nothing was compressed.** The map library went out as 1.07 MB and the page's own script
+   as 245 KB; a phone on a middling connection waited ten seconds for a blank map. `npm run
+   build` now writes `.br` and `.gz` beside every file (`bin/precompress.mjs`; 1.9 MB becomes
+   430 KB), large socket messages are compressed, and the map's things come slim (id, name,
+   kind, mentions: 745 KB becomes 230 KB) and in pages of 300, 600, 600 so that the most
+   mentioned are drawn first.
+
+For the reader, the map now says where it has got to in the middle of the screen ("Loading the
+map…", "300 things placed, fetching more…", "fetching the regions…") and the count line no
+longer says "0 placed" while it is still asking. On a throttled phone: words at 1 s, the map at
+3 s, 1,500 things at 4.8 s; before, never.
+
+The database container was recreated on the same volume with `--wiredTigerCacheSizeGB 2.5`
+(`deploy/provision.sh` says so now); it had the default, 3.4 GB of a 7.9 GB machine that also
+builds the site on each deploy.
+
+How to look next time: `sudo journalctl -k | grep "Killed process"` for kills;
+`docker logs ontology-mongo | grep "Slow query"` for lookups that read rows (`docsExamined`);
+and count what a page sends before blaming the server.

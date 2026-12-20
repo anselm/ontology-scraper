@@ -1,0 +1,9 @@
+{
+  "id": "saltspring",
+  "name": "Salt Spring Island",
+  "about": "Salt Spring Island is the largest of the southern Gulf Islands in British Columbia, Canada, with about 11,000 people; its main village is Ganges, and ferries run from Fulford Harbour, Vesuvius and Long Harbour.",
+  "center": [48.82, -123.5],
+  "bbox": [48.66, -123.66, 48.94, -123.33],
+  "since": "2026-12-20T05:36:00Z",
+  "names": "Place names inside the box: 2,380 from OpenStreetMap (its contributors, ODbL) and 113 from GeoNames (CC BY 4.0), gathered by the inhaler in November 2026. The box takes in the water around the island and the near shores of its neighbours."
+}

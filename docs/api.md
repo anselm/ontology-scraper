@@ -182,6 +182,36 @@ What a place is dealing with. Three to twelve standing matters, read once a day 
 
 Returns `Issue[]`. Example: `https://ontology.monster/api/v1/places/sausalito/issues`
 
+### `places.media`
+
+`GET /api/v1/places/{id}/media`
+
+What has been seen and pictured in a place, newest first. Wildlife sightings, photographs, landmarks and short posts, each with its picture and, for most, a point. Landmarks have no date and come last. `meta.kinds` counts what is held of each kind.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | string, required | A place's id, such as `saltspring`. |
+| `kind` | string | Only this kind. One of: `sighting`, `photo`, `landmark`, `post`. |
+| `since` | string | Only what was seen, taken or posted on or after this date, `YYYY-MM-DD`. |
+| `placed` | string | `1` for only what has a point on the map. One of: `1`. |
+| `limit` | integer | How many to return, 1 to 1000. Default 200. |
+| `offset` | integer | How many to pass over, for the next page. |
+
+Returns `Media[]`. Example: `https://ontology.monster/api/v1/places/saltspring/media?kind=sighting&limit=20`
+
+### `places.graph`
+
+`GET /api/v1/places/{id}/graph`
+
+The people, organisations, places and events in a place's news, and how they relate. Made from the place's documents that have been analysed, newest first. Things come most named in the place first. `meta.documents` says how many documents it rests on. For everything known about one thing, ask `things.get` with its id.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | string, required | A place's id, such as `saltspring`. |
+| `limit` | integer | How many things at most, 1 to 1000. Default 300. |
+
+Returns `PlaceGraph`. Example: `https://ontology.monster/api/v1/places/saltspring/graph`
+
 ### `kinds.list`
 
 `GET /api/v1/kinds`
@@ -373,6 +403,36 @@ A standing matter a place is dealing with, read from its last ninety days of fac
 | `first` | date-time or null | The earliest date among its facts. |
 | `last` | date-time or null | The latest. |
 | `facts` | Fact[] | The facts it rests on. |
+
+### Media
+
+Something seen or pictured in a place: a wildlife sighting, a photograph, a landmark or a short post. It is given as its publisher gave it; nothing is read from it by a model.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Identifier. |
+| `kind` | string | One of: sighting, photo, landmark, post. |
+| `via` | string | Where it came through: inaturalist, flickr, openverse, commons, wikipedia, osm, mastodon. |
+| `title` | string | Its title: a species, a photograph's name, a landmark's name, a post's first words. |
+| `summary` | string or null | A sentence or two from its publisher. |
+| `image` | string or null | The address of its picture, at its publisher. Each picture has its own licence; follow `url` for it. |
+| `url` | string | Its page at its publisher. |
+| `author` | string or null | Who made it. |
+| `lat` | number or null | Latitude. |
+| `lon` | number or null | Longitude. |
+| `place` | string or null | The place it was given or put at. |
+| `placed` | string | How it got its point: `source` (it came with one), `name` or `part` (a known place name in its title), `none`. |
+| `topics` | string[] | Loose labels from its publisher. |
+| `published` | date-time or null | When it was seen, taken or posted. Null for landmarks. |
+
+### PlaceGraph
+
+The things a place's documents named and the relations they stated. The same things and relations as everywhere else here, seen from one place.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `things` | object[] | Each a Thing with three more fields: `seen_here` (how many of the place's documents named it), `quote` (the words of the latest) and `document` (`{id, title, url, published}`). A thing whose name is a known place name in the place is at that point. |
+| `relations` | object[] | Each `{from, predicate, as_written, to, seen_here, quote, document}`; `from` and `to` are Thing ids found in `things`. |
 
 ### Kind
 

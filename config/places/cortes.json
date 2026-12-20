@@ -1,0 +1,9 @@
+{
+  "id": "cortes",
+  "name": "Cortes Island",
+  "about": "Cortes Island is an island of about 1,000 people at the north end of the Strait of Georgia in British Columbia, Canada, reached by ferry from Quadra Island; its communities include Mansons Landing, Whaletown and Squirrel Cove, home of the Klahoose First Nation.",
+  "center": [50.062, -124.968],
+  "bbox": [49.93, -125.13, 50.21, -124.84],
+  "since": "2026-12-20T05:36:00Z",
+  "names": "Place names inside the box: 250 from OpenStreetMap (its contributors, ODbL) and 35 from GeoNames (CC BY 4.0), gathered by the inhaler in November 2026."
+}

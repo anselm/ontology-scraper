@@ -7,7 +7,8 @@
   "description": "Reads the news, finds the things it is about, discovers what kinds of things they are and what parts those kinds share. ontology.monster",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node bin/api-docs.mjs && vite build",
+    "api-docs": "node bin/api-docs.mjs",
     "start": "node server/index.mjs",
     "worker": "node bin/worker.mjs",
     "seed": "node bin/seed.mjs",

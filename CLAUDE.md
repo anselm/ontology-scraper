@@ -82,9 +82,12 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
 - Material by hand (`lib/inhale/add.mjs`, the page `/add`, not in the menu; `POST /api/add` with `x-add-key`): needs `ADD_KEY`
   in the VM's settings (a copy on canada1 in `~/.config/ontology/add-key`). Links become documents to fetch, prose becomes
   documents in parts of 6,000 characters. Source `added`.
-- The read API (`server/api.mjs`): one table makes the GET routes under `/api`, the description at `/api` and `/llms.txt`. Add a
-  request by adding a row. Read only, no key, any origin; documents go out as summary and address, never their text.
-  `/api/ask` shares the question box's daily cap.
+- The public API, version 1 (`lib/api/index.mjs` is the contract: the table `REQUESTS` and the public `SHAPES`; `server/api.mjs`
+  carries it over HTTP at `/api/v1/...` and socket.io namespace `/v1`). To add a request add a row; never rename or remove a field
+  within v1. `npm run build` runs `bin/api-docs.mjs`, which writes `docs/api.md`; the page `/developers` shows that file. Do not
+  edit `docs/api.md` by hand. Read only, no key, any origin; documents go out as summary and address, never their text. Limits per
+  address: `API_PER_MINUTE` (120), `API_ASK_PER_MINUTE` (6); `ask` also shares the question box's daily cap. The pages' own
+  socket requests (`rpc` on the default namespace) are not part of the public contract.
 - Lost pages (`lib/inhale/render.mjs`, phase `render` on content, before analysis): with `FIRECRAWL_API_KEY` in the VM's settings a
   linked page left blocked, thin or failed is asked for once through Firecrawl, at most `RENDER_MONTHLY` (900) a month, counted in
   `state`. Without the key nothing runs. Only the address is sent. A PDF costs a credit a page, so only its first five pages are read, and nothing is asked when fewer than 60 credits are left. The key is on canada1 in `~/.config/ontology/firecrawl`. An analysed document gains the text and is not analysed again.

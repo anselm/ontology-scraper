@@ -1,32 +1,45 @@
-// The read API for other programs and agents: plain GET requests that answer JSON, described by the API itself.
-// One table below is the whole of it: the routes are made from it, and so are the description at /api and the plain
-// text at /llms.txt, so the documentation cannot drift from what is served.
-//   - Read only, no key, any origin. Nothing here changes the store.
-//   - Documents come back as title, address, date, a summary and what was found in them, not their text: the text
-//     belongs to whoever published it, and the address is given.
-//   - /api/ask spends a little money on a model, so it shares the question box's daily cap and answers a question
-//     asked before from the kept answer.
-import * as svc from "../lib/service.mjs"; import { ask, asked } from "../lib/ask/index.mjs"; import { PREDICATES } from "../lib/analyze/extract.mjs";
-const SITE = process.env.CANONICAL_HOST ? `https://${process.env.CANONICAL_HOST.replace(/^https?:\/\//, "")}` : "";
-const lim = (q, d, max) => Math.max(1, Math.min(Number(q.limit) || d, max));
-export const API = [
-  { path: "/api/things", params: { q: "words from a name (required)", kind: "optional: agent, place, thing, event or work", limit: "1 to 100, default 30" }, gives: "Things by name: people, organisations, places, objects, events, works. Each has an id, label, kind, description, how often it has been seen (`mentions`), first and last dates, and a position when it has one.", example: "/api/things?q=wellcome+trust", run: (q) => svc.search({ q: q.q, top: q.kind, limit: lim(q, 30, 100) }) },
-  { path: "/api/things/:id", params: {}, gives: "One thing whole: aliases, kinds, stated attributes with dates (`claims`), its relations to other things with the sentences behind them, and the documents it was found in.", example: "/api/things/<id from a search>", run: (q, p) => svc.get({ id: p.id }) },
-  { path: "/api/relations", params: { predicate: "required, one of: " + PREDICATES.join(", "), q: "optional: only relations stated in documents matching these words", limit: "1 to 200, default 60" }, gives: "Who does what to whom: subject, predicate, object, how often it was seen, and the latest sentence and document saying so. For funders: predicate=funds.", example: "/api/relations?predicate=funds&q=ocean", run: (q) => svc.relations({ predicate: q.predicate, q: q.q, limit: lim(q, 60, 200) }) },
-  { path: "/api/documents", params: { q: "words; any may match, a phrase in double quotes must (required)", source: "optional: a source id from /api/sources", limit: "1 to 100, default 20" }, gives: "Documents by full-text search: id, title, address, source, date, a summary, and whether it has been analysed.", example: "/api/documents?q=%22digital+twin%22+ecosystem", run: (q) => svc.documents({ q: q.q, source: q.source, limit: lim(q, 20, 100) }) },
-  { path: "/api/documents/:id", params: {}, gives: "One analysed document: summary, the things named in it (with the id of the thing each was resolved to) and the relations stated, each with its quote.", example: "/api/documents/<id from a search>", run: (q, p) => svc.analysis({ id: p.id }) },
-  { path: "/api/sources", params: {}, gives: "What is read: every feed, account and import, with its state and counts.", example: "/api/sources", run: () => svc.sourceList() },
-  { path: "/api/kinds", params: { kind: "optional: agent, place, thing, event or work", limit: "1 to 1000, default 200" }, gives: "The kinds of thing the machine has proposed (person, university, river, ...), most populated first, with how many things each holds.", example: "/api/kinds?kind=agent", run: async (q) => (await svc.prototypes()).prototypes.filter((p) => !p.mergedInto && (!q.kind || p.top === q.kind)).slice(0, lim(q, 200, 1000)).map((p) => ({ id: p.id, label: p.label, top: p.top, instances: p.instances, broader: p.broader })) },
-  { path: "/api/kinds/:id", params: {}, gives: "One kind with the things of that kind.", example: "/api/kinds/proto:university", run: (q, p) => svc.prototype({ id: p.id }) },
-  { path: "/api/questions", params: { limit: "1 to 50, default 12" }, gives: "Questions already answered, newest first.", example: "/api/questions", run: (q) => asked({ limit: lim(q, 12, 50) }) },
-  { path: "/api/ask", params: { q: "a question in plain words (required)" }, gives: "An answer written by a model from what is in the store: `text`, `gaps` (what the store lacks), and `rows`, each with a label, why, the thing's id when there is one, a place, and the documents it rests on. A question asked before returns at once (`cached`); a new one takes 20 to 60 seconds and counts against a small daily budget shared by everyone (429 when it is spent).", example: "/api/ask?q=Who+is+building+models+of+ecosystems%3F", run: (q) => ask({ q: q.q }) },
-  { path: "/api/health", params: {}, gives: "Counts of everything, and the first and last dates seen.", example: "/api/health", run: async () => ({ ok: true, ...(await svc.stats()) }) },
-];
-const about = () => ({ name: "ontology.monster", what: "A machine that reads public news, journals and posts, works out the people, organisations, places, things and events they are about, and keeps the sentences that connect them. This is its read API.", notes: ["GET only, JSON, no key, any origin.", "Ids are opaque; take them from a search.", "A thing seen once is a lead, not a fact: `mentions` says how often it was seen, and every relation carries the sentence and document it came from.", "Errors are JSON: {error}, with status 400, 404, 429 or 500.", "The same requests are described for language models at /llms.txt."], endpoints: API.map((e) => ({ path: e.path, params: e.params, gives: e.gives, example: SITE + e.example })) });
-const llms = () => `# ontology.monster\n\n> ${about().what}\n\n${about().notes.map((n) => "- " + n).join("\n")}\n\n## Requests\n\n${API.map((e) => `### GET ${e.path}\n${e.gives}\n${Object.entries(e.params).map(([k, v]) => `- \`${k}\`: ${v}`).join("\n")}${Object.keys(e.params).length ? "\n" : ""}Example: ${SITE}${e.example}`).join("\n\n")}\n`;
-export function routes(app) {
+// The public API's two ways in. The contract itself is lib/api/index.mjs; this file only carries it.
+//   HTTP       GET /api/v1/<path>            every request in the contract, answered as JSON
+//              GET /api/v1                   the description, as data;  GET /api  the same
+//              GET /api/v1/openapi.json      OpenAPI 3.1;  GET /llms.txt  for language models
+//   socket.io  namespace /v1                 event "request" {name, params} → acknowledgement {status, data, meta} or {status, error}
+//                                            "describe"; "watch"/"unwatch" {what: "things"}; receives "progress" and "things"
+// Limits are counted for an address over a minute, the same count for both ways in.
+// Before version 1 there were a few unversioned addresses (/api/things, ...) for an hour on 20 December 2026; they
+// answer `no_such_request` now and point here.
+import * as svc from "../lib/service.mjs"; import { REQUESTS, BASE, LIMITS, ApiError, call, failure, describe, openapi, llms, thing } from "../lib/api/index.mjs";
+const hitsBy = new Map(); // address → { at, n, ask }
+function allow(addr, isAsk) { const now = Date.now(); let h = hitsBy.get(addr); if (!h || now - h.at >= 60e3) { h = { at: now, n: 0, ask: 0 }; hitsBy.set(addr, h); if (hitsBy.size > 5000) for (const [k, v] of hitsBy) if (now - v.at >= 60e3) hitsBy.delete(k); }
+  h.n++; if (isAsk) h.ask++; const over = h.n > LIMITS.perMinute || (isAsk && h.ask > LIMITS.askPerMinute); return { ok: !over, left: Math.max(0, LIMITS.perMinute - h.n), wait: Math.ceil((60e3 - (now - h.at)) / 1000) }; }
+const limited = (wait) => failure(Object.assign(new ApiError(429, "rate_limited", `too many requests; wait ${wait} seconds`), {}));
+const addrOf = (headers, fallback) => String(headers["x-forwarded-for"] || "").split(",")[0].trim() || fallback || "unknown";
+
+export function http(app) {
   app.addHook("onRequest", async (req, rep) => { if (req.url.startsWith("/api") || req.url.startsWith("/llms.txt")) rep.header("access-control-allow-origin", "*"); });
-  app.get("/api", async () => about()); app.get("/llms.txt", async (req, rep) => rep.type("text/plain; charset=utf-8").send(llms()));
-  for (const e of API) app.get(e.path, async (req, rep) => { try { const need = Object.entries(e.params).filter(([, v]) => /required/.test(v)).map(([k]) => k).filter((k) => !String(req.query[k] || "").trim()); if (need.length) return rep.code(400).send({ error: `missing: ${need.join(", ")}`, see: SITE + "/api" }); return await e.run(req.query || {}, req.params || {}); } catch (err) { if (!err.code) console.error(e.path, err); return rep.code(err.code >= 400 && err.code < 600 ? err.code : 500).send({ error: err.code ? err.message : "that did not work" }); } });
-  app.get("/api/*", async (req, rep) => rep.code(404).send({ error: "no such request", see: SITE + "/api" }));
+  app.get("/api", async () => describe()); app.get(BASE, async () => describe()); app.get(BASE + "/openapi.json", async () => openapi());
+  app.get("/llms.txt", async (req, rep) => rep.type("text/plain; charset=utf-8").send(llms()));
+  app.get("/api/health", async () => ({ ok: true, ...(await svc.stats()) })); // the machine's own check; outside the contract
+  for (const r of REQUESTS) app.get(BASE + r.path.replace(/\{(\w+)\}/g, ":$1"), async (req, rep) => {
+    const a = allow(addrOf(req.headers, req.ip), r.name === "ask"); rep.header("ratelimit-limit", LIMITS.perMinute).header("ratelimit-remaining", a.left);
+    if (!a.ok) { const f = limited(a.wait); return rep.code(f.status).header("retry-after", a.wait).send(f.body); }
+    const out = await call(r.name, { ...req.query, ...req.params }); if (out.status === 429) rep.header("retry-after", 60); return rep.code(out.status).send(out.body); });
+  app.get("/api/*", async (req, rep) => { const f = failure(new ApiError(404, "no_such_request", `nothing is served at ${req.url.split("?")[0]}; the requests are listed at ${BASE}`)); return rep.code(f.status).send(f.body); });
+}
+
+export function socket(io) {
+  const v1 = io.of("/v1"); let timer = null, since = new Date();
+  // `watch`: while anyone is watching, look twice a minute for things made since the last look and tell the watchers
+  const tick = async () => { try { if (!(await v1.in("things").fetchSockets()).length) { clearInterval(timer); timer = null; return; } const rows = await svc.createdSince({ since, limit: 100 }); if (rows.length) { since = new Date(Math.max(...rows.map((r) => +new Date(r.created)))); v1.to("things").emit("things", rows.map(thing)); } } catch (e) { console.error("watch", e); } };
+  v1.on("connection", (sock) => {
+    const addr = addrOf(sock.handshake.headers, sock.handshake.address);
+    sock.on("request", async (msg, ack) => { if (typeof ack !== "function") return; const name = String(msg?.name || ""), isAsk = name === "ask";
+      const a = allow(addr, isAsk); if (!a.ok) { const f = limited(a.wait); return ack({ status: f.status, ...f.body }); }
+      if (isAsk && sock.data.asking) { const f = failure(new ApiError(429, "rate_limited", "one question at a time for a connection")); return ack({ status: f.status, ...f.body }); }
+      if (isAsk) sock.data.asking = true;
+      try { const out = await call(name, msg?.params || {}, { progress: (step) => sock.emit("progress", { request: "ask", step }) }); ack({ status: out.status, ...out.body }); } finally { if (isAsk) sock.data.asking = false; } });
+    sock.on("describe", (msg, ack) => { const f = typeof msg === "function" ? msg : ack; if (typeof f === "function") f({ status: 200, data: describe() }); });
+    const watching = () => [...sock.rooms].filter((r) => r !== sock.id);
+    sock.on("watch", async (msg, ack) => { if (msg?.what !== "things") return typeof ack === "function" && ack({ status: 400, error: { code: "bad_parameter", message: "`what` must be: things" } }); await sock.join("things"); if (!timer) { since = new Date(); timer = setInterval(tick, 30e3); } if (typeof ack === "function") ack({ status: 200, data: { watching: watching() } }); });
+    sock.on("unwatch", async (msg, ack) => { await sock.leave(String(msg?.what || "things")); if (typeof ack === "function") ack({ status: 200, data: { watching: watching() } }); });
+  });
 }

@@ -25,14 +25,23 @@ The deep goal is entity, prototype and component discovery with refactoring over
 
 The five top kinds are fixed. Everything below them is data and can be rewritten, split or joined as the evidence changes. The reader note [how a thing gets a kind](notes/20261014-how-a-thing-gets-a-kind.md) tells this story at length.
 
-## For other programs
+## The API
 
-Everything the pages show can be asked for with a plain GET that answers JSON, with no key: things by name, one
-thing with its relations and the sentences behind them, relations by kind (`/api/relations?predicate=funds`),
-documents by full-text search, the sources, the kinds, and the question box itself. The API describes itself at
-[`/api`](https://ontology.monster/api) and, for language models, at
-[`/llms.txt`](https://ontology.monster/llms.txt); both are made from the one table in `server/api.mjs` that also
-makes the routes. Documents come back as a summary and an address, not their text.
+A public, read-only API, version 1, with no key: things by name, a thing with its relations and the sentences behind
+them, relations by predicate (`/api/v1/relations?predicate=funds&q=ocean`), documents by full-text search, the
+sources, the kinds, and the question box. Every answer is `{data, meta}` or `{error}`. The same requests are served
+over socket.io (namespace `/v1`), where a question's progress can be watched.
+
+- **Documentation: [docs/api.md](docs/api.md)**, shown on the site at [ontology.monster/developers](https://ontology.monster/developers). It includes a section for agents.
+- As data: [/api/v1](https://ontology.monster/api/v1); OpenAPI 3.1: [/api/v1/openapi.json](https://ontology.monster/api/v1/openapi.json); for language models: [/llms.txt](https://ontology.monster/llms.txt).
+
+```bash
+curl 'https://ontology.monster/api/v1/things?q=wellcome+trust'
+```
+
+The contract is one file, `lib/api/index.mjs`: a table of requests and the shapes they return. The HTTP routes, the
+socket.io handlers (`server/api.mjs`), the OpenAPI description, `/llms.txt` and `docs/api.md` are all made from it
+(`npm run build` writes the document), so the documentation cannot say something the service does not do.
 
 ## Sources
 

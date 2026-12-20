@@ -111,3 +111,41 @@ credits a month).
   (5), `crossref/funders/search` and `get` (1; official names and aliases of funders, which
   would also help merge name variants). Not used yet. The same public sources can be read
   directly without credits; the catalogue saves writing each reader.
+
+## Later still: a formal public API
+
+Anselm: "lack of a formal api is an oversight on my part, please think of what a public api
+service would look like for us - and write one and add it to the project. we need both a
+formal public api and also helpful documentation for agents - this has to be visible on the
+web somewhere and in the github. also support a sockets.io connection."
+
+What a public API for this service is, as built:
+
+- **A contract in one file**, `lib/api/index.mjs`: eleven requests by name (`status`,
+  `things.search`, `things.get`, `relations.list`, `documents.search`, `documents.get`,
+  `sources.list`, `kinds.list`, `kinds.get`, `questions.list`, `ask`) and the public shapes
+  they return (Thing, Relation, Document, Source, Kind, Answer, ...). The shapes are made
+  there from what the service returns, with their own names (`kind`, `type`, `seen`,
+  `first_seen`), so the inside can change without breaking a caller.
+- **Versioned**: `/api/v1`. Fields are only added within a version.
+- **One envelope**: `{data, meta}` or `{error: {code, message, docs}}`; lists page with
+  `limit` and `offset` and say whether more follow.
+- **Limits**: 120 requests a minute for an address and 6 for `ask`, with the usual headers;
+  `ask` also shares the question box's daily budget and returns kept answers.
+- **Two ways in**: HTTP GET, and socket.io on the namespace `/v1` (event `request` with a
+  name and parameters, answered through the acknowledgement; `progress` events while a
+  question is answered; `watch` for things as they are found). The pages keep their own
+  private requests on the default namespace.
+- **Described by itself**: `/api/v1` as data, `/api/v1/openapi.json`, `/llms.txt`, and the
+  written documentation `docs/api.md`, which `npm run build` writes from the contract and
+  the page `/developers` shows. It has a section addressed to agents: start with `ask`,
+  check against the data requests, report `seen`, cite documents by address, do not loop
+  over `ask`.
+- **What it does not give**: the text of documents (summary and address only), anything
+  that writes, and the operator's figures (spend, pipeline).
+
+The unversioned addresses from an hour earlier (`/api/things` and so on) are gone and answer
+`no_such_request` with a pointer to `/api/v1`. `/api/health` stays for the machine's own check.
+
+Checked against an empty local database over both ways in (every request, missing and bad
+parameters, unknown ids, unknown requests, the limit headers), then on the live site.

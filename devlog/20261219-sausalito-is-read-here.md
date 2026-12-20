@@ -80,3 +80,8 @@ Three calls were made at the higher price before this was seen.
 
 The town's sources carry `every` (seconds), the longest they may be left: by its posting rate
 alone the weather office's feed would have been looked at once a day.
+
+The first live reading of the issues was cut off at 4,096 tokens of answer and kept nothing
+(the imported issues stood). With room for 16,000 it gave ten issues from 160 facts in 23
+seconds for a third of a cent. Reading here begins at 02:21 UTC on 20 December, the moment of
+the final import: 392 facts, 67 with a point inside the town, 6 points outside it dropped.

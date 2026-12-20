@@ -126,3 +126,16 @@ fact, date, URL or title; say "I guessed" when you guessed. Commit often; a
 push is a deploy on several of Anselm's sites, so push only when he says.
 Keys are not in the repo: in the cloud they are network secrets on the
 environment; on the production VM they are in its own .env.
+- This service is the only one in Anselm's fleet that collects (Anselm, 19 December 2026: "make ontology.monster the sole
+  aggregator in our fleet"; `devlog/20261219-the-islands-read-from-here.md`). Four pages read it and collect nothing:
+  sausalito.exe.xyz (`places.facts`, `places.issues`), saltspring.exe.xyz and cortes.exe.xyz (`places.facts?placed=1`,
+  `places.media?kind=...&placed=1`, `places.issues`; `client/src/net.js` in `anselm/saltspring` and `anselm/cortes-island`)
+  and ssontology.exe.xyz (`places.graph`, `things.get`; `app/src/lib/source.js` in `anselm/saltspring-ontology`). The
+  fields those files read have readers: add fields, do not rename or remove them. Media rows: `id, kind, via, title,
+  summary, image, url, author, lat, lon, place, placed, topics, published`. Graph things: a Thing plus `seen_here, quote,
+  document`; graph relations: `from, predicate, as_written, to, seen_here, quote, document`.
+- Media (`lib/places/media.mjs`, collection `media`) is not content: no phase touches it and no model reads it. A media
+  source is polled at its `every` (seconds) and nothing else; a row with a point well outside its place's box is dropped.
+- A source may carry `filter` (a regular expression over an entry's title and opening; a regional paper read for one
+  island) and `through: "firecrawl"` (its feed and pages are fetched through Firecrawl because it refuses this address:
+  Cortes Currents). The second spends the monthly allowance, so keep `every` long (twelve hours) on such a source.

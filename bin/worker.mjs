@@ -2,7 +2,7 @@
 // The loop. Each tick: poll due sources, extract bodies, analyze (within the daily budget), resolve, link, embed, and
 // run induction when enough has accumulated. Phases claim their own work from the database, so several workers can run.
 // Usage: bin/worker.mjs [--once] [--interval-s 60] [--budget 150]
-import "../lib/env.mjs"; import { seedAll } from "../lib/sources/seed.mjs"; import * as inhale from "../lib/inhale/index.mjs"; import { analyzeOne } from "../lib/analyze/extract.mjs"; import { resolveOne } from "../lib/resolve/index.mjs"; import { linkOne } from "../lib/enrich/link.mjs"; import { paperOne } from "../lib/enrich/paper.mjs"; import { extentOne } from "../lib/enrich/extent.mjs"; import { embedBatch } from "../lib/enrich/embed.mjs"; import * as induce from "../lib/ontology/induce.mjs"; import { analyses, close } from "../lib/store.mjs";
+import "../lib/env.mjs"; import { seedAll } from "../lib/sources/seed.mjs"; import * as inhale from "../lib/inhale/index.mjs"; import { analyzeOne } from "../lib/analyze/extract.mjs"; import { resolveOne } from "../lib/resolve/index.mjs"; import { linkOne } from "../lib/enrich/link.mjs"; import { paperOne } from "../lib/enrich/paper.mjs"; import { renderOne } from "../lib/inhale/render.mjs"; import { extentOne } from "../lib/enrich/extent.mjs"; import { embedBatch } from "../lib/enrich/embed.mjs"; import * as induce from "../lib/ontology/induce.mjs"; import { analyses, close } from "../lib/store.mjs";
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }; const once = process.argv.includes("--once");
 const INTERVAL = Number(arg("--interval-s", process.env.WORKER_INTERVAL_S || 60)), BUDGET = Number(arg("--budget", process.env.ANALYZE_BUDGET || 100));
 const PER_TICK = Number(process.env.ANALYZE_PER_TICK || 8); // raise it to drain a backlog: a tick also links and places, which take minutes
@@ -14,6 +14,7 @@ async function tick() {
   let n = 0; while (n < 40 && (await inhale.extractOne(log))) n++;
   // resolve follows each analysis at once, so entities appear on the site within a minute of a read rather than after a batch;
   // the per-tick cap keeps link, embed and induction getting their turn while analysis (about 40 s each) is the slow step
+  let rn = 0; while (rn < 40 && (await renderOne(log))) rn++; // lost pages are recovered before the document is analysed
   let pp = 0; while (pp < 60 && (await paperOne(log))) pp++; // a paper's authors and funders are written into the document before it is analysed
   let used = await analyzedToday(), a = 0, rs = 0; while (rs < 60 && (await resolveOne(log))) rs++;
   // analyses are model calls and each claims its own document, so several go at once; resolving stays one at a time, since two at once could make the same thing twice

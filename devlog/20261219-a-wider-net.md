@@ -81,8 +81,33 @@ name has "foundation", "fund", "trust" or "philanthrop" in it:
 
 ## Not done
 
-- A browser for pages that refuse a plain request (the VM has none).
+- Existing wrong merges through a shared acronym are not split.
 - Registries of funders, as sources. A first look at what exists is in the session's report
   to Anselm, not here.
 - Already-analysed papers (Nature's feed, about a thousand) are not read again with their
   records; `PAPER_REREAD=1` would do it once resolving twice is checked.
+
+## Later: lost pages through Firecrawl, and a read API
+
+Anselm asked whether there are browsers to embed, then gave a Firecrawl key (free plan, 1,000
+credits a month).
+
+- `lib/inhale/render.mjs`: a linked page left blocked, thin or failed is asked for once
+  through Firecrawl; phase `render` on content, before analysis. Tried on seven pages the
+  reading list had lost (Science, Wiley, MDPI, PreventionWeb, ResearchGate, Hugging Face, a
+  PIK report): all seven came back with text. The PIK report is a PDF of about a hundred
+  pages and took 98 credits, a credit a page, so PDFs are now read to five pages (the same
+  report: 5 credits) and nothing is asked below 60 credits left. The reading list has 353
+  such links. A document already analysed gains the text for search but is not analysed
+  again: resolving twice adds its mentions twice (`$inc` in `lib/resolve/index.mjs`).
+- Anselm: "do we offer clear api end points and documentation for agents or services that
+  want to get our data? i assume we do". It did not: the pages spoke a socket protocol and
+  an unknown `/api/...` address answered the page shell with a 200. Now `server/api.mjs`:
+  eleven GET requests answering JSON, described by `/api` and `/llms.txt`, all from one table.
+- Firecrawl's Alexandria (a catalogue of data providers called with the same key and
+  credits; looking through the catalogue is free) has what the funders question needs:
+  `irs-gov/tax-statistics/form990_list` and `form990_get` (grants paid by US private
+  foundations and public charities, 5 credits a call), `nsf-gov/opportunities/awards_search`
+  (5), `crossref/funders/search` and `get` (1; official names and aliases of funders, which
+  would also help merge name variants). Not used yet. The same public sources can be read
+  directly without credits; the catalogue saves writing each reader.

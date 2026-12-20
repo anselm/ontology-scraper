@@ -25,6 +25,15 @@ The deep goal is entity, prototype and component discovery with refactoring over
 
 The five top kinds are fixed. Everything below them is data and can be rewritten, split or joined as the evidence changes. The reader note [how a thing gets a kind](notes/20261014-how-a-thing-gets-a-kind.md) tells this story at length.
 
+## For other programs
+
+Everything the pages show can be asked for with a plain GET that answers JSON, with no key: things by name, one
+thing with its relations and the sentences behind them, relations by kind (`/api/relations?predicate=funds`),
+documents by full-text search, the sources, the kinds, and the question box itself. The API describes itself at
+[`/api`](https://ontology.monster/api) and, for language models, at
+[`/llms.txt`](https://ontology.monster/llms.txt); both are made from the one table in `server/api.mjs` that also
+makes the routes. Documents come back as a summary and an address, not their text.
+
 ## Sources
 
 `config/sources.json` lists the feeds. Public broadcasters, wire-like outlets, the UN, a few science and trade journals, and a few government feeds are polled. Feeds whose terms forbid machine reading are seeded with `status: review` and left alone. Articles are read for analysis; the site shows summaries, entities and claims, with a link back to the source.

@@ -82,6 +82,12 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
 - Material by hand (`lib/inhale/add.mjs`, the page `/add`, not in the menu; `POST /api/add` with `x-add-key`): needs `ADD_KEY`
   in the VM's settings (a copy on canada1 in `~/.config/ontology/add-key`). Links become documents to fetch, prose becomes
   documents in parts of 6,000 characters. Source `added`.
+- The read API (`server/api.mjs`): one table makes the GET routes under `/api`, the description at `/api` and `/llms.txt`. Add a
+  request by adding a row. Read only, no key, any origin; documents go out as summary and address, never their text.
+  `/api/ask` shares the question box's daily cap.
+- Lost pages (`lib/inhale/render.mjs`, phase `render` on content, before analysis): with `FIRECRAWL_API_KEY` in the VM's settings a
+  linked page left blocked, thin or failed is asked for once through Firecrawl, at most `RENDER_MONTHLY` (900) a month, counted in
+  `state`. Without the key nothing runs. Only the address is sent. A PDF costs a credit a page, so only its first five pages are read, and nothing is asked when fewer than 60 credits are left. The key is on canada1 in `~/.config/ontology/firecrawl`. An analysed document gains the text and is not analysed again.
 - Papers (`lib/enrich/paper.mjs`, phase `paper` on content, before analysis in the worker): a DOI or arXiv number in a document's
   address or links is looked up in OpenAlex and the authors, institutions and funders are written at the head of the text.
   Already-analysed documents keep the record in `papers` and are not read again unless `PAPER_REREAD=1`.

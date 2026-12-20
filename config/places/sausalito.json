@@ -1,0 +1,9 @@
+{
+  "id": "sausalito",
+  "name": "Sausalito",
+  "about": "Sausalito is a city of about 7,000 people on Richardson Bay in Marin County, California, just north of the Golden Gate Bridge. Its waterfront includes downtown, the Marinship and the floating-home harbors on Gate 5 Road and Waldo Point; Marin City lies beside it.",
+  "center": [37.859, -122.485],
+  "bbox": [37.836, -122.514, 37.878, -122.461],
+  "since": "2026-12-20T02:35:00Z",
+  "names": "Place names inside the box: 491 from OpenStreetMap (its contributors, ODbL) and 80 from GeoNames (CC BY 4.0), gathered by the inhaler in November 2026."
+}

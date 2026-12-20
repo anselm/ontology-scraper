@@ -1,4 +1,6 @@
-// time what a phone on a middling connection sees on a page: node _m.mjs <url> [throttle: 1|0]
+// Time what a phone on a middling connection sees on a page, and list every request the page sends over its socket:
+//   node scripts/phone-timing.mjs <url> [throttle: 1|0] [screenshot path]
+// It was written on 20 December 2026 to find why /map never drew; counting the requests found the page asking 5,000 times.
 import WebSocket from "ws"; import { spawn } from "node:child_process"; import { existsSync, readdirSync, writeFileSync } from "node:fs"; import { homedir } from "node:os";
 const pwDir = `${homedir()}/.cache/ms-playwright`; const CHROME = readdirSync(pwDir).filter((d) => d.startsWith("chromium-")).sort().map((d) => `${pwDir}/${d}/chrome-linux64/chrome`).filter(existsSync).pop();
 const [url, throttle = "1", shot] = process.argv.slice(2); const port = 9500 + Math.floor(Math.random() * 100);

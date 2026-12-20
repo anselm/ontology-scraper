@@ -47,6 +47,10 @@ socket.io handlers (`server/api.mjs`), the OpenAPI description, `/llms.txt` and 
 
 `config/sources.json` lists the feeds. Public broadcasters, wire-like outlets, the UN, a few science and trade journals, and a few government feeds are polled. Feeds whose terms forbid machine reading are seeded with `status: review` and left alone. Articles are read for analysis; the site shows summaries, entities and claims, with a link back to the source.
 
+## Places
+
+A town can be followed closely. `config/places/<id>.json` names it (a sentence about it, its box, when reading began) and the sources in `config/sources.json` that carry its id as `place` are read for it. Each of its documents is read once more, for facts: one claim a source made about the town, with the date and place the text gave and the words it rests on. A fact means "this source said this" and nothing checks whether it is true. A fact is put on the map from the place its source named, against the town's own list of names (`config/places/<id>.names.json`, from OpenStreetMap and GeoNames); a fact about the town as a whole gets no point. Once a day the last ninety days of facts are grouped into the matters the town is dealing with. `GET /api/v1/places`, `/places/{id}/facts` and `/places/{id}/issues` serve them. Sausalito is the first, read here since 20 December 2026 and before that by the inhaler, whose facts were brought across (`bin/import-place.mjs`).
+
 ## Donated analysis
 
 Analysis is the expensive step. `bin/chores.mjs` lets any contributor with a model, including a person, claim a batch of unanalysed documents, analyse them against the published schema, and submit the results, which are marked with the contributor's label and then resolved like any other analysis. The devlog entry on donated analysis explains the thinking and what is still open, including agreement between contributors as a source of confidence.

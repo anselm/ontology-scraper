@@ -102,6 +102,18 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   `ontology-monster.exe.xyz`, registered with exe.dev. Rebind or add a
   domain with `~/projects/2027/harness/bin/exe-domain <vm> <domain>` on canada1. See
   `deploy/DEPLOYMENT.md` and `devlog/20261014-domain-live.md`.
+- Places (`lib/places/index.mjs`, `devlog/20261219-sausalito-is-read-here.md`): a town with its own sources (`place` on a
+  source in `config/sources.json`), a content phase `facts` that reads each of its documents for dated, placed claims into
+  the `facts` collection, and its issues read once a day into `issues`. Sausalito is the first; the Sausalito Model's page
+  (`anselm/esimv1-sausalito-model`, `view/index.html`) reads `/api/v1/places/sausalito/facts` and `/issues`, so those two
+  requests and the fields `claim, headline, at, published, lat, lon, place, url, source` have a reader: do not rename them.
+  A source with `whole` gives all there is (a search's headlines, a notice, a post): its documents are never fetched or
+  analysed, only read for facts. Documents published before a place's `since` were read by the inhaler and imported
+  (`bin/import-place.mjs`); the facts step skips them. `kind: "fxtwitter"` sources are public service accounts read
+  through FixTweet, free and often down; X's paid API is for the reading list only.
+- Never put shared state that a request helper writes where an effect can read it (`src/lib/pending.svelte.js` uses
+  `untrack`): on 20 December 2026 that made the map ask 5,000 times and the database was killed for memory. To see what a
+  page sends: `node scripts/phone-timing.mjs <url> 0`.
 
 ## In a cloud session (since 2026-11-21)
 

@@ -145,6 +145,43 @@ What is read.
 
 Returns `Source[]`. Example: `https://ontology.monster/api/v1/sources`
 
+### `places.list`
+
+`GET /api/v1/places`
+
+The towns followed closely.
+
+Returns `Place[]`. Example: `https://ontology.monster/api/v1/places`
+
+### `places.facts`
+
+`GET /api/v1/places/{id}/facts`
+
+What sources have said about a place, newest first. Each is one claim from one source, with the date and the place the text gave and the words it rests on. About a fifth have a point on the map.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | string, required | A place's id, such as `sausalito`. |
+| `since` | string | Only facts from sources published on or after this date, `YYYY-MM-DD`. |
+| `placed` | string | `1` for only the facts with a point on the map. One of: `1`. |
+| `kind` | string | Only this kind of fact. |
+| `limit` | integer | How many to return, 1 to 1000. Default 200. |
+| `offset` | integer | How many to pass over, for the next page. |
+
+Returns `Fact[]`. Example: `https://ontology.monster/api/v1/places/sausalito/facts?limit=20`
+
+### `places.issues`
+
+`GET /api/v1/places/{id}/issues`
+
+What a place is dealing with. Three to twelve standing matters, read once a day from the place's last ninety days of facts, each with the facts it rests on. `meta.read` says when.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | string, required | A place's id, such as `sausalito`. |
+
+Returns `Issue[]`. Example: `https://ontology.monster/api/v1/places/sausalito/issues`
+
 ### `kinds.list`
 
 `GET /api/v1/kinds`
@@ -280,6 +317,62 @@ A feed, an account or an import that documents come through.
 | `documents` | integer | How many documents came through it. |
 | `last_document` | date-time or null | When the latest arrived. |
 | `note` | string | A remark about it. |
+
+### Place
+
+A town followed closely: its own sources, what they said, and the matters it is dealing with.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Identifier, used in the paths below. |
+| `name` | string | Its name. |
+| `about` | string | A sentence about it. |
+| `center` | number[] or null | `[lat, lon]`. |
+| `bbox` | number[] or null | Its box: `[south, west, north, east]`. |
+| `reading_since` | date-time or null | When this service began reading for it. Earlier facts were brought from the service that read it before. |
+| `facts` | integer | How many facts are held. |
+| `placed` | integer | How many of them have a point on the map. |
+| `issues_read` | date-time or null | When its issues were last read. |
+| `sources` | object[] | What is read for it: `{id, title, status}`. |
+
+### Fact
+
+One thing a source said about a place. It means "this source said this", never more: nothing checks whether it is true.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Identifier. |
+| `kind` | string | One of: event, decision, proposal, plan, hazard, incident, measurement, opinion, other. |
+| `headline` | string or null | The claim in four to nine words. A shortening of the claim, not checked against the source. |
+| `claim` | string | One sentence saying what the source says. |
+| `at` | date-time or null | The date it happened or will happen, when the text gave one. |
+| `when` | string or null | That date as the model wrote it. |
+| `where` | string or null | The place as the text named it. |
+| `who` | string[] | Organisations, agencies and holders of public office named as acting. Private individuals are not named. |
+| `quantity` | string or null | The number that matters, with its unit. |
+| `quote` | string or null | The words of the text the claim rests on. Null when the words the model gave were not found in the text. |
+| `lat` | number or null | Latitude, when the named place is one this service knows. |
+| `lon` | number or null | Longitude. |
+| `place` | string or null | The known place it was put at. |
+| `placed` | string | How: `name` (the whole name matched), `part` (a known name inside it), `beat` (the town as a whole, no point), `none`. |
+| `url` | string | The source's page. |
+| `title` | string | The source's title. |
+| `source` | string | Who published it. |
+| `published` | date-time | When the source was published. |
+| `document` | string or null | The Document it was read from. Null for facts brought from the earlier service. |
+
+### Issue
+
+A standing matter a place is dealing with, read from its last ninety days of facts. A model's grouping, made again from scratch each day.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Identifier within this reading. |
+| `title` | string | A short title. |
+| `summary` | string | Two or three sentences on what is at stake and where it stands. |
+| `first` | date-time or null | The earliest date among its facts. |
+| `last` | date-time or null | The latest. |
+| `facts` | Fact[] | The facts it rests on. |
 
 ### Kind
 

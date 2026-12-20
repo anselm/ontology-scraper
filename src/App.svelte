@@ -14,7 +14,7 @@
     if (p === "/add") return { c: Add }; if (p === "/developers") return { c: Developers }; if (p === "/notes") return { c: Notes }; if (p === "/about") return { c: About }; return { c: Ask }; });
 </script>
 <div class="fixed top-3 left-4 z-30 flex items-baseline gap-2"><a href="/" class="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-brand no-underline"><img src="/mark.svg" alt="" width="18" height="18" class="-mt-px" />ontology.monster</a>{#if v}<span class="num text-[10px] text-dim" title={"built from " + v.sha + (v.at ? " at " + v.at : "")}>v{v.version}{#if v.at}{" · " + v.at.slice(0, 10)}{/if}</span>{/if}</div>
-{#if pending.n}<div class="waiting fixed inset-x-0 top-0 z-40 h-0.5 bg-brand"></div>{#if waited >= 2 && !pending.names.includes("ask")}<div class="num fixed top-9 left-4 z-30 rounded-[3px] bg-panel/90 px-1.5 py-0.5 text-[11px] text-dim backdrop-blur">fetching {wordsFor(pending.names[0])} · {waited} s</div>{/if}{/if}
+{#if pending.n}<div class="waiting fixed inset-x-0 top-0 z-40 h-0.5 bg-brand"></div>{#if waited >= 2 && !pending.names.includes("ask") && route.path !== "/map"}<div class="num fixed top-9 left-4 z-30 rounded-[3px] bg-panel/90 px-1.5 py-0.5 text-[11px] text-dim backdrop-blur">fetching {wordsFor(pending.names[0])} · {waited} s</div>{/if}{/if}
 <Menu />
 {#if page.full}
   <page.c {...(page.props || {})} />

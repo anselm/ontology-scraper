@@ -2,7 +2,7 @@
   // The world, with the located entities alive in the window as circles sized by mentions and coloured by top kind.
   // MapLibre over OpenStreetMap raster tiles, darkened by CSS in dark mode. Click selects; the page shows the detail.
   import { color } from "./api.js";
-  let { features = [], shapes = [], lines = [], selected = null, onSelect = () => {}, fit = false } = $props();
+  let { features = [], shapes = [], lines = [], selected = null, onSelect = () => {}, fit = false, onReady = () => {} } = $props();
   let el = $state(null), map = null, ready = $state(false), err = $state(""), ml = null;
   async function ensure() { if (map || !el) return; try { ml = await import("maplibre-gl"); await import("maplibre-gl/dist/maplibre-gl.css"); ml.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs"); } catch { err = "map library did not load"; return; }
     try { map = new ml.Map({ container: el, attributionControl: { compact: true }, style: { version: 8, sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } }, layers: [{ id: "osm", type: "raster", source: "osm" }] }, center: [20, 25], zoom: 1.6, minZoom: 0.8 }); } catch { err = "this browser cannot draw the map (WebGL2 is required)"; return; }
@@ -21,7 +21,7 @@
       map.addLayer({ id: "pts", type: "circle", source: "e", paint: { "circle-color": ["get", "color"], "circle-radius": ["get", "r"], "circle-opacity": 0.85, "circle-stroke-width": ["case", ["get", "sel"], 2.5, 0.8], "circle-stroke-color": ["case", ["get", "sel"], "#ffffff", "rgba(0,0,0,0.5)"] } });
       map.on("click", "pts", (e) => onSelect(e.features[0].properties.id)); map.on("mouseenter", "pts", () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", "pts", () => (map.getCanvas().style.cursor = ""));
       let popup = null; map.on("mouseenter", "pts", (e) => { const p = e.features[0].properties; popup = new ml.Popup({ closeButton: false, offset: 8 }).setLngLat(e.features[0].geometry.coordinates).setText(`${p.label} · ${p.prototype}`).addTo(map); }); map.on("mouseleave", "pts", () => { popup?.remove(); popup = null; });
-      ready = true; draw();
+      ready = true; onReady(); draw();
     });
   }
   function draw() { if (!ready) return;

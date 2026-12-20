@@ -14,7 +14,7 @@ async function tick() {
   let n = 0; while (n < 40 && (await inhale.extractOne(log))) n++;
   // resolve follows each analysis at once, so entities appear on the site within a minute of a read rather than after a batch;
   // the per-tick cap keeps link, embed and induction getting their turn while analysis (about 40 s each) is the slow step
-  let rn = 0; while (rn < 40 && (await renderOne(log))) rn++; // lost pages are recovered before the document is analysed
+  let rn = 0; while (rn < 20 && (await renderOne(log))) rn++; // lost pages are recovered before the document is analysed
   let pp = 0; while (pp < 60 && (await paperOne(log))) pp++; // a paper's authors and funders are written into the document before it is analysed
   let used = await analyzedToday(), a = 0, rs = 0; while (rs < 60 && (await resolveOne(log))) rs++;
   // analyses are model calls and each claims its own document, so several go at once; resolving stays one at a time, since two at once could make the same thing twice

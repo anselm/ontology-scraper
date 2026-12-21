@@ -63,6 +63,16 @@ text is plainly there, a quarter needed a browser, and half is video pages with 
 - Chromium with one page open took about 700 MB as the sum of its processes' resident memory (shared pages counted
   more than once); 4.1 GB was available on the VM with it running. It is closed after a minute idle.
 
+## In the worker, after the second deploy
+
+The first full round with it (03:01 UTC, 21 December) read twenty Cortes Currents articles through the browser in a
+minute, three seconds each, 3,000 to 28,000 characters, and the browser was gone from the process list afterwards.
+186 older Cortes Currents articles (back to 10 August, `bin/backfill-feed.mjs cortes-currents 2 20`) and 278 NPR,
+Nature and gov.uk documents of the last fourteen days were queued again for it. The other 3,600 documents set aside
+since October were left as they are: to queue them, set `phases.extract.status` to `pending` and `attempt` to 0 on the
+documents of a source whose `phases.extract.error` is "no usable text" (Al Jazeera's are video pages and Science's
+are refused, so leave those two out).
+
 ## Not done
 
 - The 3,893 older documents are not all read again: see what was re-queued in the commit that follows this entry.

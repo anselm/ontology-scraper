@@ -88,6 +88,8 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   edit `docs/api.md` by hand. Read only, no key, any origin; documents go out as summary and address, never their text. Limits per
   address: `API_PER_MINUTE` (120), `API_ASK_PER_MINUTE` (6); `ask` also shares the question box's daily cap. The pages' own
   socket requests (`rpc` on the default namespace) are not part of the public contract.
+- The contact address in the default `USER_AGENT` (`lib/env.mjs`) is there on Anselm's word (20 December 2026: "I don't
+  mind sharing my email address"). The media readers leave it out; that is harmless and not a rule.
 - Three ways to read a page, tried in this order, cheapest first. A plain request and the reader library, with two plainer
   fallbacks for a page the library finds no article in (JSON-LD `articleBody`, then the paragraphs inside `<article>` or
   `<main>`; `lib/inhale/article.mjs`). The browser on this machine (`lib/inhale/browse.mjs`, Chromium through

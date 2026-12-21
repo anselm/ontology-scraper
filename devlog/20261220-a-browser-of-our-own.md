@@ -51,6 +51,18 @@ text is plainly there, a quarter needed a browser, and half is video pages with 
   is spent only on what the browser cannot read. A link says which read it (`how`).
 - `deploy/deploy.sh` fetches the browser and its system libraries; a failure there stops nothing.
 
+## Found on the VM, after the first deploy
+
+- From the VM the browser read NPR (9,000 characters in ten seconds) and Nature (three seconds). Science answered it
+  403 at once, as it does a plain request there; from canada1's home address the same browser read it. So Science is
+  the one site of these that turns the address away.
+- Cortes Currents, which I had taken to refuse data-centre addresses, answers the browser from the VM: its feed, its
+  older feed pages and its articles. What it refuses is the plain client. So the source now carries
+  `through: "browser"` (a new value beside `"firecrawl"`), is asked hourly and costs no credits. Nothing in the
+  fleet's sources needs Firecrawl now; it remains for pages linked from posts that the browser cannot read, and PDFs.
+- Chromium with one page open took about 700 MB as the sum of its processes' resident memory (shared pages counted
+  more than once); 4.1 GB was available on the VM with it running. It is closed after a minute idle.
+
 ## Not done
 
 - The 3,893 older documents are not all read again: see what was re-queued in the commit that follows this entry.

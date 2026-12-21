@@ -96,6 +96,8 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   Firecrawl last: only it asks from another address, so only it reads a site that refuses this machine's, and it is rationed.
   A document that needs the browser when the round's share is used waits as it is; a browser that will not start is the
   machine's state and marks nothing. Do not send every page to the browser: it is ten times slower than a request.
+  A source may carry `through: "browser"` (Cortes Currents): its feed and pages are then asked for by the browser only.
+  Try that before `through: "firecrawl"`; a 403 to a plain client is more often about the client than the address.
 - Lost pages (`lib/inhale/render.mjs`, phase `render` on content, before analysis): with `FIRECRAWL_API_KEY` in the VM's settings a
   linked page left blocked, thin or failed is asked for once through Firecrawl, at most `RENDER_MONTHLY` (900) a month, counted in
   `state`. Without the key nothing runs. Only the address is sent. A PDF costs a credit a page, so only its first five pages are read, and nothing is asked when fewer than 60 credits are left. The key is on canada1 in `~/.config/ontology/firecrawl`. An analysed document gains the text and is not analysed again.

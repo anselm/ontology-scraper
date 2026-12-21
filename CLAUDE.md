@@ -88,6 +88,14 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   edit `docs/api.md` by hand. Read only, no key, any origin; documents go out as summary and address, never their text. Limits per
   address: `API_PER_MINUTE` (120), `API_ASK_PER_MINUTE` (6); `ask` also shares the question box's daily cap. The pages' own
   socket requests (`rpc` on the default namespace) are not part of the public contract.
+- Three ways to read a page, tried in this order, cheapest first. A plain request and the reader library, with two plainer
+  fallbacks for a page the library finds no article in (JSON-LD `articleBody`, then the paragraphs inside `<article>` or
+  `<main>`; `lib/inhale/article.mjs`). The browser on this machine (`lib/inhale/browse.mjs`, Chromium through
+  `playwright-core`, fetched by `deploy/deploy.sh`): for a page built by script, one that wants a cookie kept, or a site that
+  stalls an unfamiliar client; free, no allowance, at most `BROWSE_PER_TICK` (20) pages a round, `BROWSE=0` turns it off.
+  Firecrawl last: only it asks from another address, so only it reads a site that refuses this machine's, and it is rationed.
+  A document that needs the browser when the round's share is used waits as it is; a browser that will not start is the
+  machine's state and marks nothing. Do not send every page to the browser: it is ten times slower than a request.
 - Lost pages (`lib/inhale/render.mjs`, phase `render` on content, before analysis): with `FIRECRAWL_API_KEY` in the VM's settings a
   linked page left blocked, thin or failed is asked for once through Firecrawl, at most `RENDER_MONTHLY` (900) a month, counted in
   `state`. Without the key nothing runs. Only the address is sent. A PDF costs a credit a page, so only its first five pages are read, and nothing is asked when fewer than 60 credits are left. The key is on canada1 in `~/.config/ontology/firecrawl`. An analysed document gains the text and is not analysed again.

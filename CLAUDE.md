@@ -136,6 +136,10 @@ environment; on the production VM they are in its own .env.
   document`; graph relations: `from, predicate, as_written, to, seen_here, quote, document`.
 - Media (`lib/places/media.mjs`, collection `media`) is not content: no phase touches it and no model reads it. A media
   source is polled at its `every` (seconds) and nothing else; a row with a point well outside its place's box is dropped.
+- A calendar event is a media row of kind `event` (reader `tribe`): `published` is its start, `ends` its end, `place` its
+  venue as written, and its point comes from the place's names. A venue the island writes differently from the map
+  ("Gorge Hall" for Gorge Community Hall) is an entry with `"from": "alias"` in `config/places/<id>.names.json`, at the
+  point of the name it stands for; a venue with no known point gets none. Do not put a venue at a street's midpoint.
 - A source may carry `filter` (a regular expression over an entry's title and opening; a regional paper read for one
   island) and `through: "firecrawl"` (its feed and pages are fetched through Firecrawl because it refuses this address:
   Cortes Currents). The second spends the monthly allowance, so keep `every` long (twelve hours) on such a source.

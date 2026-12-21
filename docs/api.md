@@ -186,13 +186,14 @@ Returns `Issue[]`. Example: `https://ontology.monster/api/v1/places/sausalito/is
 
 `GET /api/v1/places/{id}/media`
 
-What has been seen and pictured in a place, newest first. Wildlife sightings, photographs, landmarks and short posts, each with its picture and, for most, a point. Landmarks have no date and come last. `meta.kinds` counts what is held of each kind.
+What has been seen and pictured in a place, and what is coming up there. Wildlife sightings, photographs, landmarks, short posts and calendar events, each with its picture where it has one and, for most, a point. Newest first; landmarks have no date and come last. An event's `published` is when it starts, so events still to come sort ahead of everything else: ask for one `kind` at a time. For what is on next, ask `kind=event`, `since` today and `order=soonest`. `meta.kinds` counts what is held of each kind.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `id` | string, required | A place's id, such as `saltspring`. |
-| `kind` | string | Only this kind. One of: `sighting`, `photo`, `landmark`, `post`. |
-| `since` | string | Only what was seen, taken or posted on or after this date, `YYYY-MM-DD`. |
+| `kind` | string | Only this kind. One of: `sighting`, `photo`, `landmark`, `post`, `event`. |
+| `since` | string | Only what was seen, taken or posted, or what starts, on or after this date, `YYYY-MM-DD`. |
+| `order` | string | `soonest` for earliest first, which is the order to read coming events in. One of: `soonest`. |
 | `placed` | string | `1` for only what has a point on the map. One of: `1`. |
 | `limit` | integer | How many to return, 1 to 1000. Default 200. |
 | `offset` | integer | How many to pass over, for the next page. |
@@ -406,24 +407,25 @@ A standing matter a place is dealing with, read from its last ninety days of fac
 
 ### Media
 
-Something seen or pictured in a place: a wildlife sighting, a photograph, a landmark or a short post. It is given as its publisher gave it; nothing is read from it by a model.
+Something seen or pictured in a place, or coming up there: a wildlife sighting, a photograph, a landmark, a short post or a calendar event. It is given as its publisher gave it; nothing is read from it by a model.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `id` | string | Identifier. |
-| `kind` | string | One of: sighting, photo, landmark, post. |
-| `via` | string | Where it came through: inaturalist, flickr, openverse, commons, wikipedia, osm, mastodon. |
-| `title` | string | Its title: a species, a photograph's name, a landmark's name, a post's first words. |
+| `kind` | string | One of: sighting, photo, landmark, post, event. |
+| `via` | string | Where it came through: inaturalist, flickr, openverse, commons, wikipedia, osm, mastodon, tribe (a site's events calendar). |
+| `title` | string | Its title: a species, a photograph's name, a landmark's name, a post's first words, an event's name. |
 | `summary` | string or null | A sentence or two from its publisher. |
 | `image` | string or null | The address of its picture, at its publisher. Each picture has its own licence; follow `url` for it. |
 | `url` | string | Its page at its publisher. |
 | `author` | string or null | Who made it. |
 | `lat` | number or null | Latitude. |
 | `lon` | number or null | Longitude. |
-| `place` | string or null | The place it was given or put at. |
-| `placed` | string | How it got its point: `source` (it came with one), `name` or `part` (a known place name in its title), `none`. |
+| `place` | string or null | The place it was given or put at; for an event, its venue as the calendar wrote it. |
+| `placed` | string | How it got its point: `source` (it came with one), `name` or `part` (a known place name in its venue or title), `none`. |
 | `topics` | string[] | Loose labels from its publisher. |
-| `published` | date-time or null | When it was seen, taken or posted. Null for landmarks. |
+| `published` | date-time or null | When it was seen, taken or posted; for an event, when it starts. Null for landmarks. |
+| `ends` | date-time or null | For an event, when it ends. |
 
 ### PlaceGraph
 

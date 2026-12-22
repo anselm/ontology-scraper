@@ -106,8 +106,11 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
 - Papers (`lib/enrich/paper.mjs`, phase `paper` on content, before analysis in the worker): a DOI or arXiv number in a document's
   address or links is looked up in OpenAlex and the authors, institutions and funders are written at the head of the text.
   Already-analysed documents keep the record in `papers` and are not read again unless `PAPER_REREAD=1`.
-- `pipe.status()` counts content by index; never group or scan `content` on a page request: it holds every fetched page
-  (`pageHtml`, 6 GB in December 2026) and a scan takes 19 seconds.
+- The page as fetched is kept beside the document, not in it: collection `pages`, the document's id, gzip
+  (`lib/inhale/kept.mjs`). Only the extract phase reads it, when a document is read again. Until 22 December 2026 it was the
+  field `pageHtml` on the document: 6 GB of a 6.4 GB collection, read by every claim, and the database was killed for memory
+  about once a day. Never put a large blob on a `content` row. `pipe.status()` still counts content by index; do not group
+  or scan `content` on a page request.
 - Sources whose terms forbid machine reading (BBC, NYT) are seeded with
   `status: review` and not polled. Bodies are stored, never served.
 - ontology.monster and www are live (2026-10-14): grey-cloud CNAMEs to

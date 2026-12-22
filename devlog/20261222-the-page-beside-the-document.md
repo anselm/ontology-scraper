@@ -1,0 +1,84 @@
+# The page beside the document
+
+22 December 2026. Agent: Claude (Fable 5.2), session in the `inhaler` room on canada1
+(https://claude.ai/code/session_018TGCFhGJb64JpM51mYGs62).
+
+## What was asked
+
+Anselm, after hearing that about 1,250 older documents from NPR, Nature and gov.uk were still set aside as unread:
+"Oh go ahead and analyze those older documents - what's a cheap way to do that?"
+
+## The cheap way is the way already there
+
+- Reading costs nothing. The browser on the service's machine reads NPR, Nature, gov.uk and Deutsche Welle
+  (`devlog/20261220-a-browser-of-our-own.md`), twenty pages a round.
+- Analysis is about a seventh of a cent a document. From the `calls` ledger for 20 December: 3,478 documents analysed
+  on Haiku 5.5 for $4.37, and their 1,772 judging calls for $0.23. So 1,283 documents come to about two dollars.
+- Cheaper ways exist and are not worth building for two dollars: a batch interface at half price (it needs the
+  provider's own key; the one on this machine answers 401 and everything runs through OpenRouter), the local model on
+  canada1 (free, weaker, and canada1 is not to run services), or analysis donated by a Claude Code session
+  (`bin/chores.mjs`, free and slow).
+
+So the documents were put back in the queue: every document of `govuk-news`, `npr-news`, `npr-world`, `nature`, `dw-top`,
+`dw-all`, `abc-au-justin` and `guardian-world` whose extract phase was `skipped` with "no usable text" was set to
+`pending`, attempt 0, with `phases.extract.requeued` set to the time, so the set can be counted afterwards. 1,283
+documents, published from 12 October to 11 December. The 278 from the last fourteen days, queued on the 20th, had been
+read and analysed by this morning, but for a handful that are still unreadable.
+
+Left as they were, with the reason:
+
+| source | set aside | why it stays |
+|---|---|---|
+| Al Jazeera | 2,086 | at least 1,883 are video pages (`/video/...`) and 143 are live blogs; there is no article in them |
+| Science | 203 | refuses this machine's address even in a browser; Firecrawl could read it, within its allowance |
+| UN News | 88 | no method here reads it |
+
+## What was found on the way: the database was being killed about once a day
+
+Before adding load the kernel log was read. `mongod` had been killed for memory on 21 December at 06:09 and 07:30 UTC
+and on 22 December at 11:30, at 6 to 7 GB resident, with its cache set to 2.5 GB on a machine of 7.9 GB. Docker starts
+it again and the worker reconnects, so nothing was lost and nothing was marked failed; anyone asking the service in
+those seconds got an error.
+
+The cause was known in outline and had been worked around twice (the claim in `lib/pipeline.mjs`, the counts in
+`pipe.status()`): each document's row carried the whole page it was read from, as the field `pageHtml`.
+
+| | before | after |
+|---|---|---|
+| `content`, data | 6,385 MB | 172 MB |
+| `content`, on disk | 2,296 MB | 177 MB |
+| of which stored pages | about 6,100 MB in 21,979 rows | none |
+| `pages`, data and on disk | (did not exist) | 1,312 MB, 22,025 rows |
+| `mongod` resident | 2,911 MB after 4.6 hours | 1,929 MB |
+
+Every claim of a document, for any phase, returned its page with it. The cache held pages and little else, and
+allocations of a megabyte at a time left the allocator's heap in pieces it did not hand back (776 MB free and unreturned
+after 4.6 hours; the kills came after about 28).
+
+## What was changed
+
+- `lib/inhale/kept.mjs`: a fetched page is kept in its own collection, `pages`, under the document's id, compressed
+  (gzip brings 6.2 GB to 1.3 GB). `keep(id, html)` and `kept(id)`. Only the extract phase reads it, when a document is
+  read again; nothing serves it.
+- `lib/inhale/index.mjs`: extraction reads a kept page first, writes the page to `pages`, and no longer writes
+  `pageHtml`; a row that still has the field loses it when it is next extracted.
+- `bin/move-pages.mjs`: moves the pages already stored, by id, twenty at a time with a pause, each read back and
+  compared before its field is removed. It can be stopped and run again. On the live database: 21,979 pages in seven and
+  a half minutes, then `compact` on `content` gave 2.28 GB back to the disk.
+- On the running database, `tcmallocAggressiveMemoryDecommit` was set to 1 (freed memory goes back to the system at
+  once). It is a running setting and will be gone at the next start of the container; `deploy/provision.sh` was not
+  changed. If the kills return, that is the first thing to make permanent.
+
+Tried on a scratch database on canada1 before the live one: a page with accents, ideographs, an emoji and a null byte
+reads back the same; a document with the page in its row is read from that page with no request, its page moved and the
+field gone; a document already moved is read again from `pages`, with its address pointing at a port nothing answers; the
+move was stopped after 14 of 44 and finished on the second run; a third run moved nothing.
+
+## Not known yet
+
+Whether the kills stop. The cause fits and the weight is gone, but the kills were a day or more apart, so a day or two
+without one is the evidence. To look: `journalctl -k | grep -i "out of memory"` on the machine.
+
+## Deployed
+
+`0681a52` on 22 December, 16:12 UTC, on Anselm's standing word for this service.

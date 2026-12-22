@@ -74,6 +74,34 @@ reads back the same; a document with the page in its row is read from that page 
 field gone; a document already moved is read again from `pages`, with its address pointing at a port nothing answers; the
 move was stopped after 14 of 44 and finished on the second run; a third run moved nothing.
 
+## The first pass wrote off 461 documents that were never asked for
+
+By 20:01 UTC, 794 of the 1,283 had been read and analysed and 6 found empty. In the next half hour the other 483 went
+through at forty a round with no page asked for: 22 read, 461 set aside as "no usable text".
+
+At 20:06 the machine had about a minute without a network (a feed poll logged `fetch failed` in the same minute). The
+browser's requests to npr.org, nature.com and gov.uk failed three times running each, and the rule written on the 20th
+said a site that fails three times running is left alone for six hours. A document whose site is left alone fell through
+to "no usable text". So a minute of this machine's trouble was charged to three sites, and then to every remaining
+document of theirs. That breaks the rule this project already has: never mark a row for a cause that is not the row's.
+
+Changed (`6322f51`, deployed 20:34 UTC):
+
+- `lib/inhale/browse.mjs` tells two things apart. A refusal (401, 403, 404, 410) or a page with nothing in it is the
+  site's answer; three running and the site is left alone six hours, as before. No answer (the connection failed or
+  timed out, a 429, a server error) is nobody's answer: `browse()` throws `noAnswer`, and three running rests the site
+  for twenty minutes (`resting(url)`), after which it is tried once.
+- `lib/inhale/index.mjs`: a document whose page got no answer, or whose site is resting, waits as it is. Its tries are
+  counted in `phases.extract.unanswered`; only on the fifth is it set aside, as "no answer from the site on 5 tries",
+  which can be told from a page that was read and found empty.
+- `lib/inhale/render.mjs` does not ask a resting site either.
+
+Tried against a local server and a scratch database: a good page is read; a 403 gives a refusal and its document is set
+aside; a 503 and a dead port give `noAnswer`, the documents wait with their attempt count unchanged, and the third
+failure rests the host; a document on its fifth unanswered try is set aside under the new reason.
+
+The 467 set aside (the 461 and the 6) were queued again.
+
 ## Not known yet
 
 Whether the kills stop. The cause fits and the weight is gone, but the kills were a day or more apart, so a day or two

@@ -117,7 +117,7 @@ The duplicate check goes by title, so these were analysed one by one: 164 analys
 ("Nature+", a price as an "offer"), 84 relations and 128 claims into the graph. The fault dates from the browser's first
 day (20 December); the backfill multiplied it.
 
-Changed (`2e9f0ff` to `a1a8d3a`, deployed 23:30 to 23:50 UTC):
+Changed (`2e9f0ff` to `a1a8d3a`, five deploys, the last at 23:33 UTC):
 
 - `lib/inhale/article.mjs`, `notice(text)`: a short text (under 2,500 characters) that names an offer outright ("rent
   or buy this article", "subscribe to this journal", "access through your institution") and has two more of its terms,
@@ -138,6 +138,19 @@ Every corrected rule was first tried on the kept pages of the affected documents
 use of the pages kept beside the documents, the same day they were moved there. No site was asked again.
 
 The 174 documents were withdrawn and queued to be read again from their kept pages.
+
+## The count at the end
+
+Of the 1,283: 1,117 read (1,038 analysed, 79 the same story as a document already analysed) and 166 set aside (139 Nature
+pages behind the wall with nothing in the feed, 27 with no text). By source, read of queued: gov.uk 391 of 409, NPR 522
+of 531, Nature 169 of 308, Deutsche Welle 21 of 21, ABC 9 of 9, the Guardian 5 of 5. Fifteen of the NPR reads are radio
+pieces whose page is a title, the player and one sentence.
+
+Model spend for the whole day, from the ledger: $3.93, of which analysis $3.19 for 1,530 calls (the day's ordinary
+reading, the backfill, and the 164 analyses of notices that were then withdrawn).
+
+`ANALYZE_BUDGET`, `ANALYZE_PER_TICK` and `ANALYZE_PARALLEL` on the machine were put back to 400, 8 and 1 at the end
+(they had been 4000, 24 and 3 since the reading list's backlog on the 19th).
 
 Left as it is: 12 Nature video pages whose text opens with a paragraph asking leave to play the video and then carries
 the piece; and 18 Nature research papers behind the wall, whose text is the abstract.

@@ -102,6 +102,46 @@ failure rests the host; a document on its fifth unanswered try is set aside unde
 
 The 467 set aside (the 461 and the 6) were queued again.
 
+## The second pass, and what the browser had been reading as articles
+
+The second pass finished at 23:24 UTC: all 1,283 read or settled, none failed, the database steady at 2.2 GB resident
+through seven hours of it. Then the reads were looked at, and 175 were under 600 characters.
+
+| what was stored as the text | documents | how it got there |
+|---|---|---|
+| Nature's box of prices ("Subscribe to this journal ... Rent or buy this article", 456 characters) | 152 | the reader library took the box for the article on pages behind the wall |
+| Nature's cookie notice ("Your privacy, your choice", 662 characters) | 11 | the same, on other walled pages |
+| NPR's menu labels, the audio player's embed code and one sentence | 11 | the plain-paragraphs fallback, on pages for a radio piece |
+
+The duplicate check goes by title, so these were analysed one by one: 164 analyses of a notice, which had put 74 things
+("Nature+", a price as an "offer"), 84 relations and 128 claims into the graph. The fault dates from the browser's first
+day (20 December); the backfill multiplied it.
+
+Changed (`2e9f0ff` to `a1a8d3a`, deployed 23:30 to 23:50 UTC):
+
+- `lib/inhale/article.mjs`, `notice(text)`: a short text (under 2,500 characters) that names an offer outright ("rent
+  or buy this article", "subscribe to this journal", "access through your institution") and has two more of its terms,
+  or that is a cookie-consent notice by the same kind of test, is refused wherever a page's text is accepted. Not
+  refused: the same words in a long article, a short news item about a subscription's price, a news item about cookies.
+- A page that names such an offer anywhere is `walled`: the plain-paragraphs fallback and the page's visible words are
+  not used on it (on Nature they gather one opening paragraph, the box and five job adverts), the browser is not asked
+  for it again, it does not count against its site, and what the feed gave is the text. With under 200 characters from
+  the feed it is set aside as "behind a wall, and the feed gives no text".
+- `paragraphs()` drops a menu's labels and an embed's code, and takes a list item only when it reads as a sentence.
+- `bin/withdraw.mjs` (new): takes back what the analysis of given documents put into the graph. Without `--apply` it
+  only counts. `--reread` queues the documents to be read again from the start. What it cannot take back is said at its
+  head. Tried on a hand-made graph in a scratch database: a thing and a relation only the withdrawn document stated are
+  removed, their kind and neighbours adjusted; shared ones lose that document's provenance and one mention; a thing held
+  by another document's relation stays.
+
+Every corrected rule was first tried on the kept pages of the affected documents, without writing: this is the first
+use of the pages kept beside the documents, the same day they were moved there. No site was asked again.
+
+The 174 documents were withdrawn and queued to be read again from their kept pages.
+
+Left as it is: 12 Nature video pages whose text opens with a paragraph asking leave to play the video and then carries
+the piece; and 18 Nature research papers behind the wall, whose text is the abstract.
+
 ## Not known yet
 
 Whether the kills stop. The cause fits and the weight is gone, but the kills were a day or more apart, so a day or two

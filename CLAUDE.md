@@ -99,7 +99,11 @@ refactoring over time. Live on exe.dev VM `ontology-monster`; domain
   A document that needs the browser when the round's share is used waits as it is; a browser that will not start is the
   machine's state and marks nothing. Nor does no answer: a failed or stalled connection, a 429 or a server error
   makes the document wait and rests the site twenty minutes (`resting`); only a refusal or an empty page counts against a
-  site (`leftAlone`, six hours), and only a document unanswered on five tries is set aside, under its own reason. Do not send every page to the browser: it is ten times slower than a request.
+  site (`leftAlone`, six hours), and only a document unanswered on five tries is set aside, under its own reason.
+  What comes back is not always the article: `notice()` in `lib/inhale/article.mjs` refuses a subscription box or a cookie
+  notice taken for one, and a page that names an offer to subscribe or buy is `walled` (the feed's words only). When texts
+  of a source come out short or alike, look at them before trusting the count: `bin/withdraw.mjs` takes back what an
+  analysis of the wrong text put into the graph, and the kept pages let a corrected reader be tried without asking the site. Do not send every page to the browser: it is ten times slower than a request.
   A source may carry `through: "browser"` (Cortes Currents): its feed and pages are then asked for by the browser only.
   Try that before `through: "firecrawl"`; a 403 to a plain client is more often about the client than the address.
 - Lost pages (`lib/inhale/render.mjs`, phase `render` on content, before analysis): with `FIRECRAWL_API_KEY` in the VM's settings a
